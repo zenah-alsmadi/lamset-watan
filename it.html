@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لمسة وطن</title>
+  <style>
+    *{
+      box-sizing:border-box;
+    }
+
+    body{
+      margin:0;
+      font-family:Arial, sans-serif;
+      background:#111;
+      color:white;
+      overflow:hidden;
+    }
+
+    .screen{
+      display:none;
+      width:100%;
+      height:100vh;
+    }
+
+    .screen.active{
+      display:block;
+    }
+
+    /* =========================
+       الموسيقى
+    ========================= */
+    .music-toggle{
+      position:fixed;
+      top:14px;
+      left:14px;
+      z-index:9999;
+      width:52px;
+      height:52px;
+      border:none;
+      border-radius:14px;
+      background:#ce1126;
+      color:white;
+      font-size:22px;
+      cursor:pointer;
+      box-shadow:0 6px 20px rgba(0,0,0,.25);
+    }
+
+    .music-panel{
+      position:fixed;
+      top:76px;
+      left:14px;
+      z-index:9999;
+      width:250px;
+      background:#202020;
+      border-radius:16px;
+      padding:14px;
+      display:none;
+      text-align:right;
+      box-shadow:0 10px 28px rgba(0,0,0,.35);
+    }
+
+    .music-panel.show{
+      display:block;
+    }
+
+    .music-panel h3{
+      margin:0 0 10px;
+      font-size:17px;
+    }
+
+    .music-panel label{
+      display:block;
+      margin:10px 0 6px;
+      font-size:14px;
+    }
+
+    .music-panel select{
+      margin:0;
+      width:100%;
+      padding:12px;
+      border:none;
+      border-radius:10px;
+      font-size:15px;
+    }
+
+    .music-panel .small-btn{
+      width:100%;
+      margin-top:10px;
+      padding:10px;
+      border:none;
+      border-radius:10px;
+      background:#ce1126;
+      color:white;
+      cursor:pointer;
+      font-size:14px;
+    }
+
+    .inline-check{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      margin-top:10px;
+      font-size:14px;
+      justify-content:flex-start;
+    }
+
+    /* =========================
+       السينما
+    ========================= */
+    .cinema-wrap{
+      position:relative;
+      width:100%;
+      height:100vh;
+      overflow:hidden;
+      background:#000;
+    }
+
+    .lab-image{
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      transform-origin:center center;
+      animation: zoomPan 10s ease forwards;
+      filter:brightness(0.96);
+    }
+
+    .cinema-overlay{
+      position:absolute;
+      inset:0;
+      background:linear-gradient(180deg, rgba(0,0,0,0.25), rgba(0,0,0,0.38));
+    }
+
+    .cinema-text{
+      position:absolute;
+      top:12%;
+      right:50%;
+      transform:translateX(50%);
+      width:min(860px, 90%);
+      text-align:center;
+      background:rgba(0,0,0,.35);
+      padding:18px;
+      border-radius:18px;
+      backdrop-filter:blur(5px);
+    }
+
+    .cinema-text h1{
+      margin:0 0 10px;
+      font-size:clamp(28px,4vw,42px);
+    }
+
+    .cinema-text p{
+      margin:0;
+      font-size:clamp(16px,2vw,22px);
+      color:#f4f4f4;
+      line-height:1.8;
+    }
+
+    .player-hint{
+      position:absolute;
+      bottom:22%;
+      right:18%;
+      background:rgba(206,17,38,.92);
+      color:white;
+      padding:10px 16px;
+      border-radius:14px;
+      font-size:15px;
+      font-weight:bold;
+      box-shadow:0 8px 18px rgba(0,0,0,.25);
+      animation: pulse 1.6s infinite;
+    }
+
+    @keyframes zoomPan{
+      0%{
+        transform:scale(1) translate(0,0);
+      }
+      100%{
+        transform:scale(10) translate(-7%, 7%);
+      }
+    }
+
+    @keyframes pulse{
+      0%,100%{ transform:scale(1); }
+      50%{ transform:scale(1.04); }
+    }
+
+    /* =========================
+       اللعبة
+    ========================= */
+    .game-page{
+      width:100%;
+      height:100vh;
+      background:linear-gradient(180deg,#111,#1b1b1b);
+      padding:80px 14px 16px;
+      overflow:auto;
+    }
+
+    .game-shell{
+      max-width:1200px;
+      margin:auto;
+      display:grid;
+      grid-template-columns: 340px 1fr;
+      gap:18px;
+      align-items:start;
+    }
+
+    .panel{
+      background:#1f1f1f;
+      border-radius:20px;
+      padding:18px;
+      box-shadow:0 8px 24px rgba(0,0,0,.25);
+    }
+
+    .panel h2{
+      margin-top:0;
+      font-size:24px;
+    }
+
+    .panel p{
+      color:#ddd;
+      line-height:1.8;
+      font-size:15px;
+    }
+
+    .step-badge{
+      display:inline-block;
+      background:#ce1126;
+      color:white;
+      padding:8px 12px;
+      border-radius:999px;
+      font-size:14px;
+      margin-bottom:12px;
+      font-weight:bold;
+    }
+
+    .components{
+      display:grid;
+      gap:10px;
+      margin-top:14px;
+    }
+
+    .component{
+     padding:14px;
+     border-radius:14px;
+     background:#2b2b2b;
+     border:2px solid transparent;
+     cursor:grab;
+     font-weight:bold;
+     transition:.2s;
+     user-select:none;
+    }
+
+    .component:active{
+     cursor:grabbing;
+    }
+
+    .slot.drag-over{
+     border-color:#ce1126;
+     background:#fff3f5;
+    }
+
+    .component.selected{
+      border-color:#ffd166;
+      background:#3b2d17;
+    }
+
+    .component.used{
+      opacity:.45;
+      pointer-events:none;
+    }
+
+    .preview-screen{
+      background:#eaf4ff;
+      border-radius:22px;
+      padding:18px;
+      min-height:620px;
+      color:#111;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .browser-top{
+      background:#dbe7f3;
+      border-radius:12px;
+      padding:10px 14px;
+      display:flex;
+      gap:8px;
+      align-items:center;
+      margin-bottom:16px;
+    }
+
+    .dot{
+      width:12px;
+      height:12px;
+      border-radius:50%;
+      background:#aaa;
+    }
+
+    .dot.red{ background:#ef4444; }
+    .dot.yellow{ background:#f59e0b; }
+    .dot.green{ background:#22c55e; }
+
+    .url-bar{
+      flex:1;
+      background:white;
+      border-radius:999px;
+      padding:8px 14px;
+      font-size:14px;
+      color:#555;
+      text-align:right;
+    }
+
+    .layout{
+      display:grid;
+      gap:14px;
+    }
+
+    .slot{
+      min-height:78px;
+      border:2px dashed #9aa9b8;
+      border-radius:16px;
+      background:rgba(255,255,255,.55);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:10px;
+      text-align:center;
+      cursor:pointer;
+      transition:.2s;
+    }
+
+    .slot:hover{
+      background:rgba(255,255,255,.8);
+    }
+
+    .slot.filled{
+      border-style:solid;
+      border-color:#c6d5e5;
+      background:white;
+      cursor:default;
+    }
+
+    .slot-label{
+      color:#57708a;
+      font-size:14px;
+      line-height:1.8;
+    }
+
+    .preview-title{
+      font-size:30px;
+      font-weight:bold;
+    }
+
+    .flag-box{
+      width:100%;
+      max-width:440px;
+      height:190px;
+      border-radius:18px;
+      overflow:hidden;
+      position:relative;
+      margin:auto;
+      border:2px solid #111;
+    }
+
+    .flag-stripe{
+      height:33.333%;
+      width:100%;
+    }
+
+    .black{ background:#111; }
+    .white{ background:#fff; }
+    .green{ background:#007a3d; }
+
+    .triangle{
+      position:absolute;
+      left:0;
+      top:0;
+      width:100%;
+      height:100%;
+      background:#ce1126;
+      clip-path: polygon(65% 50%, 0 0, 0 100%);
+    }
+
+    .star{
+      position:absolute;
+      left:42px;
+      top:50%;
+      transform:translateY(-50%);
+      color:white;
+      font-size:34px;
+      font-weight:bold;
+    }
+
+    .info-card{
+      width:100%;
+      max-width:500px;
+      margin:auto;
+      background:#f8fbff;
+      border:2px solid #d1dde8;
+      border-radius:16px;
+      padding:16px;
+      line-height:1.9;
+      font-size:17px;
+    }
+
+    .start-btn-preview{
+      background:#ce1126;
+      color:white;
+      border:none;
+      border-radius:12px;
+      padding:14px 24px;
+      font-size:18px;
+      font-weight:bold;
+    }
+
+    .task-actions{
+      margin-top:16px;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .main-btn{
+      padding:12px 18px;
+      border:none;
+      border-radius:12px;
+      background:#ce1126;
+      color:white;
+      font-size:15px;
+      cursor:pointer;
+    }
+
+    .sec-btn{
+      background:#444;
+    }
+
+    .result-note{
+      margin-top:14px;
+      min-height:24px;
+      color:#ffe5a5;
+      font-weight:bold;
+    }
+
+    /* المرحلة الثانية */
+    .fix-list{
+      display:grid;
+      gap:14px;
+      margin-top:16px;
+    }
+
+    .fix-card{
+      background:#2b2b2b;
+      border-radius:16px;
+      padding:14px;
+    }
+
+    .fix-card h4{
+      margin:0 0 10px;
+      font-size:17px;
+    }
+
+    .option-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+    }
+
+    .option-btn{
+      padding:10px 12px;
+      border:none;
+      border-radius:10px;
+      background:#3a3a3a;
+      color:white;
+      cursor:pointer;
+    }
+
+    .option-btn.active{
+      outline:3px solid #ffd166;
+      background:#5a4020;
+    }
+
+    .final-score{
+      margin-top:18px;
+      padding:16px;
+      border-radius:16px;
+      background:#ffffff;
+      font-size:18px;
+      font-weight:bold;
+      line-height:1.9;
+    }
+
+    /* تنبيه */
+    .popup-error{
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,.6);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index:20000;
+      padding:20px;
+    }
+
+    .popup-error.show{
+      display:flex;
+    }
+
+    .popup-box{
+      background:#fff;
+      color:#111;
+      width:min(420px, 100%);
+      border-radius:18px;
+      padding:22px;
+      text-align:center;
+      box-shadow:0 12px 34px rgba(0,0,0,.35);
+    }
+
+    .popup-box h3{
+      margin-top:0;
+      margin-bottom:10px;
+      font-size:24px;
+      color:#ce1126;
+    }
+
+    .popup-box p{
+      margin:0 0 18px;
+      font-size:17px;
+      line-height:1.8;
+    }
+
+    .popup-btn{
+      padding:11px 20px;
+      border:none;
+      border-radius:12px;
+      background:#ce1126;
+      color:white;
+      font-size:16px;
+      cursor:pointer;
+    }
+
+    @media (max-width:900px){
+      .game-shell{
+        grid-template-columns:1fr;
+      }
+
+      .preview-screen{
+        min-height:unset;
+      }
+
+      .player-hint{
+        right:10%;
+        bottom:20%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <audio id="bgMusic"></audio>
+
+  <button class="music-toggle" onclick="toggleMusicPanel()">☰</button>
+
+  <div id="musicPanel" class="music-panel">
+    <h3>إعدادات الموسيقى</h3>
+
+    <label for="songSelect">اختيار الأغنية</label>
+    <select id="songSelect" onchange="changeSong()">
+      <option value="0">على راسي الأردن</option>
+      <option value="1">أردنية يا زين الهوية</option>
+      <option value="2">هذا الأردن</option>
+    </select>
+
+    <button class="small-btn" onclick="toggleMusic()">تشغيل / إيقاف</button>
+
+    <label class="inline-check">
+      <input type="checkbox" id="repeatSong" />
+      تكرار نفس الأغنية
+    </label>
+  </div>
+
+  <!-- شاشة السينما -->
+  <section id="cinemaScreen" class="screen active">
+    <div class="cinema-wrap">
+      <img src="it.png" class="lab-image" alt="معمل تكنولوجيا المعلومات">
+      <div class="cinema-overlay"></div>
+
+      <div class="cinema-text">
+        <h1>معمل تكنولوجيا المعلومات</h1>
+        <p>الآن ستقومين بتجهيز واجهة رقمية خاصة بيوم العلم الأردني داخل المعمل.</p>
+      </div>
+
+      <div class="player-hint">
+        بدء العمل على الحاسوب...
+      </div>
+    </div>
+  </section>
+
+  <!-- شاشة اللعبة -->
+  <section id="gameScreen" class="screen">
+    <div class="game-page">
+      <div class="game-shell">
+        <div class="panel">
+          <div class="step-badge" id="stepBadge">المرحلة 1</div>
+          <h2 id="sideTitle">ترتيب واجهة يوم العلم</h2>
+          <p id="sideDesc">
+            اسحبي كل عنصر إلى مكانه الصحيح داخل شاشة العرض.
+          </p>
+
+          <div id="phase1Panel">
+            <div class="components" id="componentsList">
+             <div class="component" draggable="true" data-item="title">العنوان الرئيسي</div>
+             <div class="component" draggable="true" data-item="flag">صورة العلم</div>
+             <div class="component" draggable="true" data-item="info">بطاقة المعلومات</div>
+             <div class="component" draggable="true" data-item="button">زر البداية</div>
+            </div>
+
+            <div class="task-actions">
+              <button class="main-btn" onclick="checkPhase1()">إنهاء المرحلة الأولى</button>
+              <button class="main-btn sec-btn" onclick="resetPhase1()">إعادة الترتيب</button>
+            </div>
+            <div id="phase1Note" class="result-note"></div>
+          </div>
+
+          <div id="phase2Panel" style="display:none;">
+            <div class="fix-list">
+              <div class="fix-card">
+                <h4>1) اختاري لون الزر الأنسب</h4>
+                <div class="option-row">
+                  <button class="option-btn" onclick="pickOption('btnColor', 'red', this)">أحمر</button>
+                  <button class="option-btn" onclick="pickOption('btnColor', 'blue', this)">أزرق</button>
+                  <button class="option-btn" onclick="pickOption('btnColor', 'yellow', this)">أصفر</button>
+                </div>
+              </div>
+
+              <div class="fix-card">
+                <h4>2) اختاري النص الصحيح للزر</h4>
+                <div class="option-row">
+                  <button class="option-btn" onclick="pickOption('btnText', 'ابدأ', this)">ابدأ</button>
+                  <button class="option-btn" onclick="pickOption('btnText', 'التالي', this)">التالي</button>
+                  <button class="option-btn" onclick="pickOption('btnText', 'خروج', this)">خروج</button>
+                </div>
+              </div>
+
+              <div class="fix-card">
+                <h4>3) اختاري عنوان الصفحة الصحيح</h4>
+                <div class="option-row">
+                  <button class="option-btn" onclick="pickOption('mainTitle', 'يوم العلم الأردني', this)">يوم العلم الأردني</button>
+                  <button class="option-btn" onclick="pickOption('mainTitle', 'حصة الحاسوب', this)">حصة الحاسوب</button>
+                  <button class="option-btn" onclick="pickOption('mainTitle', 'التقنية الحديثة', this)">التقنية الحديثة</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="task-actions">
+              <button class="main-btn" onclick="finishITGame()">إنهاء المهمة</button>
+            </div>
+            <div id="phase2Note" class="result-note"></div>
+          </div>
+
+          <div class="task-actions" style="margin-top:22px;">
+            <button class="main-btn sec-btn" onclick="goBackToMajor()">رجوع للمسارات</button>
+            <button class="main-btn sec-btn" onclick="skipToEnd()">الذهاب للنهاية</button>
+          </div>
+        </div>
+
+        <div class="preview-screen">
+          <div class="browser-top">
+            <div class="dot red"></div>
+            <div class="dot yellow"></div>
+            <div class="dot green"></div>
+            <div class="url-bar">flag-day-school-project.local</div>
+          </div>
+
+         <div class="layout">
+          <div class="slot" id="slotTitle" data-accept="title">
+           <div class="slot-label">مكان العنوان الرئيسي</div>
+          </div>
+
+          <div class="slot" id="slotFlag" data-accept="flag">
+           <div class="slot-label">مكان صورة العلم</div>
+          </div>
+
+          <div class="slot" id="slotInfo" data-accept="info">
+           <div class="slot-label">مكان بطاقة المعلومات</div>
+          </div>
+
+          <div class="slot" id="slotButton" data-accept="button">
+           <div class="slot-label">مكان زر البداية</div>
+          </div>
+         </div>
+
+          <div id="finalScoreBox" class="final-score" style="display:none;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="errorPopup" class="popup-error">
+    <div class="popup-box">
+      <h3>تنبيه</h3>
+      <p id="popupMessage">يوجد خطأ.</p>
+      <button class="popup-btn" onclick="closePopup()">حسنًا</button>
+    </div>
+  </div>
+
+  <script>
+    /* =========================
+       الموسيقى
+    ========================= */
+    const songs = [
+      { name: "على راسي الأردن", file: "song1.mp3" },
+      { name: "أردنية يا زين الهوية", file: "song2.mp3" },
+      { name: "هذا الأردن", file: "song4.mp3" }
+    ];
+
+    const bgMusic = document.getElementById("bgMusic");
+    const repeatSong = document.getElementById("repeatSong");
+    const songSelect = document.getElementById("songSelect");
+
+    let currentSongIndex = Number(localStorage.getItem("currentSongIndex") || 0);
+    let savedTime = Number(localStorage.getItem("musicTime") || 0);
+    let musicPaused = localStorage.getItem("musicPaused") === "true";
+
+    function toggleMusicPanel(){
+      document.getElementById("musicPanel").classList.toggle("show");
+    }
+
+    function loadMusicState(){
+      currentSongIndex = Number(localStorage.getItem("currentSongIndex") || 0);
+      savedTime = Number(localStorage.getItem("musicTime") || 0);
+      musicPaused = localStorage.getItem("musicPaused") === "true";
+
+      if(songSelect){
+        songSelect.value = currentSongIndex;
+      }
+
+      bgMusic.src = songs[currentSongIndex].file;
+      bgMusic.volume = 0.08;
+
+      bgMusic.addEventListener("loadedmetadata", () => {
+        if(savedTime > 0 && savedTime < bgMusic.duration){
+          bgMusic.currentTime = savedTime;
+        }
+
+        if(!musicPaused){
+          bgMusic.play().catch(() => {});
+        }
+      }, { once:true });
+    }
+
+    function saveMusicState(){
+      localStorage.setItem("currentSongIndex", currentSongIndex);
+      localStorage.setItem("musicTime", bgMusic.currentTime || 0);
+      localStorage.setItem("musicPaused", bgMusic.paused ? "true" : "false");
+    }
+
+    function changeSong(){
+      currentSongIndex = Number(songSelect.value);
+      localStorage.setItem("currentSongIndex", currentSongIndex);
+      localStorage.setItem("musicTime", 0);
+      localStorage.setItem("musicPaused", "false");
+
+      bgMusic.src = songs[currentSongIndex].file;
+      bgMusic.currentTime = 0;
+      bgMusic.volume = 0.08;
+      bgMusic.play().catch(() => {});
+    }
+
+    function toggleMusic(){
+      if(bgMusic.paused){
+        bgMusic.play().catch(() => {});
+        localStorage.setItem("musicPaused", "false");
+      } else {
+        bgMusic.pause();
+        localStorage.setItem("musicPaused", "true");
+      }
+    }
+
+    bgMusic.addEventListener("timeupdate", () => {
+      localStorage.setItem("musicTime", bgMusic.currentTime || 0);
+    });
+
+    bgMusic.addEventListener("ended", () => {
+      if(repeatSong.checked){
+        localStorage.setItem("musicTime", 0);
+        bgMusic.currentTime = 0;
+        bgMusic.play().catch(() => {});
+      } else {
+        currentSongIndex++;
+        if(currentSongIndex >= songs.length) currentSongIndex = 0;
+
+        localStorage.setItem("currentSongIndex", currentSongIndex);
+        localStorage.setItem("musicTime", 0);
+        localStorage.setItem("musicPaused", "false");
+
+        if(songSelect){
+          songSelect.value = currentSongIndex;
+        }
+
+        bgMusic.src = songs[currentSongIndex].file;
+        bgMusic.currentTime = 0;
+        bgMusic.play().catch(() => {});
+      }
+    });
+
+    window.addEventListener("beforeunload", saveMusicState);
+    loadMusicState();
+
+    /* =========================
+       السينما
+    ========================= */
+    setTimeout(() => {
+      document.getElementById("cinemaScreen").classList.remove("active");
+      document.getElementById("gameScreen").classList.add("active");
+    }, 6600);
+
+    /* =========================
+       لعبة IT
+    ========================= */
+    let selectedComponent = "";
+    let placed = {
+      slotTitle: "",
+      slotFlag: "",
+      slotInfo: "",
+      slotButton: ""
+    };
+
+    let score = 0;
+    let fixChoices = {
+      btnColor: "",
+      btnText: "",
+      mainTitle: ""
+    };
+
+    function showPopup(message){
+      document.getElementById("popupMessage").textContent = message;
+      document.getElementById("errorPopup").classList.add("show");
+    }
+
+    function closePopup(){
+      document.getElementById("errorPopup").classList.remove("show");
+    }
+
+    let draggedItem = "";
+
+document.querySelectorAll(".component").forEach(item => {
+  item.addEventListener("dragstart", () => {
+    draggedItem = item.dataset.item;
+  });
+});
+
+document.querySelectorAll(".slot").forEach(slot => {
+  slot.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    slot.classList.add("drag-over");
+  });
+
+  slot.addEventListener("dragleave", () => {
+    slot.classList.remove("drag-over");
+  });
+
+  slot.addEventListener("drop", (e) => {
+    e.preventDefault();
+    slot.classList.remove("drag-over");
+
+    if(!draggedItem){
+      return;
+    }
+
+    const accept = slot.dataset.accept;
+    const slotId = slot.id;
+
+    if(placed[slotId]){
+      showPopup("هذا المكان ممتلئ بالفعل.");
+      return;
+    }
+
+    placed[slotId] = draggedItem;
+    slot.classList.add("filled");
+
+    if(draggedItem === "title"){
+      slot.innerHTML = `<div class="preview-title">يوم العلم الأردني</div>`;
+    }
+
+    if(draggedItem === "flag"){
+      slot.innerHTML = `
+        <div class="flag-box">
+          <div class="flag-stripe black"></div>
+          <div class="flag-stripe white"></div>
+          <div class="flag-stripe green"></div>
+          <div class="triangle"></div>
+          <div class="star">✷</div>
+        </div>
+      `;
+    }
+
+    if(draggedItem === "info"){
+      slot.innerHTML = `
+        <div class="info-card">
+          مدرسة الأميرة عائشة الثانوية الشاملة للبنات<br>
+          فعالية رقمية خاصة بيوم العلم الأردني
+        </div>
+      `;
+    }
+
+    if(draggedItem === "button"){
+      slot.innerHTML = `<button class="start-btn-preview">ابدأ</button>`;
+    }
+
+    const draggedEl = document.querySelector(`.component[data-item="${draggedItem}"]`);
+    if(draggedEl){
+      draggedEl.classList.add("used");
+    }
+
+    draggedItem = "";
+  });
+});
+
+    function resetPhase1(){
+      placed = {
+        slotTitle: "",
+        slotFlag: "",
+        slotInfo: "",
+        slotButton: ""
+      };
+
+      document.getElementById("slotTitle").className = "slot";
+      document.getElementById("slotFlag").className = "slot";
+      document.getElementById("slotInfo").className = "slot";
+      document.getElementById("slotButton").className = "slot";
+
+      document.getElementById("slotTitle").innerHTML = `<div class="slot-label">مكان العنوان الرئيسي</div>`;
+      document.getElementById("slotFlag").innerHTML = `<div class="slot-label">مكان صورة العلم</div>`;
+      document.getElementById("slotInfo").innerHTML = `<div class="slot-label">مكان بطاقة المعلومات</div>`;
+      document.getElementById("slotButton").innerHTML = `<div class="slot-label">مكان زر البداية</div>`;
+
+      document.querySelectorAll(".component").forEach(c => {
+       c.classList.remove("used");
+    });
+
+      draggedItem = "";
+      document.getElementById("phase1Note").textContent = "";
+    }
+
+    function checkPhase1(){
+      let localScore = 0;
+
+      if(placed.slotTitle === "title") localScore++;
+      if(placed.slotFlag === "flag") localScore++;
+      if(placed.slotInfo === "info") localScore++;
+      if(placed.slotButton === "button") localScore++;
+
+      if(Object.values(placed).includes("")){
+        showPopup("كمّلي ترتيب كل العناصر أولًا.");
+        return;
+      }
+
+      score += localScore;
+
+      document.getElementById("phase1Note").textContent =
+        `أحسنتِ، أنهيتِ المرحلة الأولى. نتيجتك فيها: ${localScore} من 4`;
+
+      setTimeout(() => {
+        document.getElementById("phase1Panel").style.display = "none";
+        document.getElementById("phase2Panel").style.display = "block";
+        document.getElementById("stepBadge").textContent = "المرحلة 2";
+        document.getElementById("sideTitle").textContent = "إصلاح الأخطاء التقنية";
+        document.getElementById("sideDesc").textContent =
+          "الآن أصلحي 3 أخطاء داخل الواجهة حتى تصبح جاهزة تمامًا.";
+      }, 900);
+    }
+
+    function pickOption(type, value, el){
+      fixChoices[type] = value;
+      const parent = el.parentElement;
+      parent.querySelectorAll(".option-btn").forEach(btn => btn.classList.remove("active"));
+      el.classList.add("active");
+
+      if(type === "btnColor"){
+        const btn = document.querySelector(".start-btn-preview");
+        if(btn){
+          if(value === "red") btn.style.background = "#ce1126";
+          if(value === "blue") btn.style.background = "#2563eb";
+          if(value === "yellow") btn.style.background = "#eab308";
+        }
+      }
+
+      if(type === "btnText"){
+        const btn = document.querySelector(".start-btn-preview");
+        if(btn){
+          btn.textContent = value;
+        }
+      }
+
+      if(type === "mainTitle"){
+        const title = document.querySelector(".preview-title");
+        if(title){
+          title.textContent = value;
+        }
+      }
+    }
+
+    function finishITGame(){
+      if(!fixChoices.btnColor || !fixChoices.btnText || !fixChoices.mainTitle){
+        showPopup("أكملي كل الاختيارات في المرحلة الثانية أولًا.");
+        return;
+      }
+
+      let localScore = 0;
+      if(fixChoices.btnColor === "red") localScore++;
+      if(fixChoices.btnText === "ابدأ") localScore++;
+      if(fixChoices.mainTitle === "يوم العلم الأردني") localScore++;
+
+      score += localScore;
+
+      document.getElementById("phase2Note").textContent =
+        `نتيجتك في المرحلة الثانية: ${localScore} من 3`;
+
+      let resultText = "";
+      if(score >= 6){
+        resultText = "ممتاز جدًا";
+      } else if(score >= 4){
+        resultText = "جيد جدًا";
+      } else {
+        resultText = "يحتاج تعديل";
+      }
+
+      const finalBox = document.getElementById("finalScoreBox");
+      finalBox.style.display = "block";
+      finalBox.innerHTML = `
+        النتيجة النهائية في مهمة تكنولوجيا المعلومات: ${score} من 7<br>
+        التقييم: ${resultText}
+      `;
+
+      localStorage.setItem("itScore", score);
+      localStorage.setItem("itResult", resultText);
+    }
+
+    function goBackToMajor(){
+      saveMusicState();
+      window.location.href = "major.html";
+    }
+
+    function skipToEnd(){
+      saveMusicState();
+      window.location.href = "end.html";
+    }
+  </script>
+</body>
+</html>

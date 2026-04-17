@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لمسة وطن</title>
+  <style>
+    *{
+      box-sizing:border-box;
+    }
+
+    body{
+      margin:0;
+      font-family:Arial, sans-serif;
+      background:linear-gradient(180deg,#1a1a1a,#111);
+      color:white;
+      text-align:center;
+    }
+
+    .page{
+      max-width:1000px;
+      margin:auto;
+      padding:20px 16px 40px;
+    }
+
+    h1{
+      margin:18px 0 10px;
+      font-size:30px;
+    }
+
+    .sub{
+      margin:0 0 22px;
+      color:#ddd;
+      font-size:16px;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(2, 1fr);
+      gap:16px;
+      margin-top:20px;
+    }
+
+    .card{
+      background:#202020;
+      border:2px solid transparent;
+      border-radius:18px;
+      padding:24px 14px;
+      min-height:150px;
+      cursor:pointer;
+      transition:.2s;
+      box-shadow:0 8px 24px rgba(0,0,0,.25);
+    }
+
+    .card:hover{
+      transform:translateY(-2px);
+      background:#252525;
+    }
+
+    .card.active{
+      border-color:#ce1126;
+      background:#2a1a1d;
+      box-shadow:0 0 0 3px rgba(206,17,38,.18);
+    }
+
+    .icon{
+      font-size:42px;
+      margin-bottom:12px;
+      display:block;
+    }
+
+    .title{
+      font-size:22px;
+      font-weight:bold;
+      margin-bottom:8px;
+    }
+
+    .desc{
+      font-size:14px;
+      color:#d6d6d6;
+      line-height:1.8;
+    }
+
+    .actions{
+      margin-top:26px;
+      display:flex;
+      justify-content:center;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    .btn{
+      padding:13px 22px;
+      border:none;
+      border-radius:12px;
+      background:#ce1126;
+      color:white;
+      font-size:16px;
+      cursor:pointer;
+    }
+
+    .btn.secondary{
+      background:#444;
+    }
+
+    .selected-note{
+      margin-top:18px;
+      min-height:22px;
+      color:#ffe9b5;
+      font-size:15px;
+    }
+
+    /* الموسيقى */
+    .music-toggle{
+      position:fixed;
+      top:14px;
+      left:14px;
+      z-index:999;
+      width:52px;
+      height:52px;
+      border:none;
+      border-radius:14px;
+      background:#ce1126;
+      color:white;
+      font-size:22px;
+      cursor:pointer;
+      box-shadow:0 6px 20px rgba(0,0,0,.25);
+    }
+
+    .music-panel{
+      position:fixed;
+      top:76px;
+      left:14px;
+      z-index:999;
+      width:250px;
+      background:#202020;
+      border-radius:16px;
+      padding:14px;
+      display:none;
+      text-align:right;
+      box-shadow:0 10px 28px rgba(0,0,0,.35);
+    }
+
+    .music-panel.show{
+      display:block;
+    }
+
+    .music-panel h3{
+      margin:0 0 10px;
+      font-size:17px;
+    }
+
+    .music-panel label{
+      display:block;
+      margin:10px 0 6px;
+      font-size:14px;
+    }
+
+    .music-panel select{
+      margin:0;
+      width:100%;
+      padding:12px;
+      border:none;
+      border-radius:10px;
+      font-size:15px;
+    }
+
+    .music-panel .small-btn{
+      width:100%;
+      margin-top:10px;
+      padding:10px;
+      border:none;
+      border-radius:10px;
+      background:#ce1126;
+      color:white;
+      cursor:pointer;
+      font-size:14px;
+    }
+
+    .inline-check{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      margin-top:10px;
+      font-size:14px;
+      justify-content:flex-start;
+    }
+
+    /* تنبيه */
+    .popup-error{
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,.6);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index:2000;
+      padding:20px;
+    }
+
+    .popup-error.show{
+      display:flex;
+    }
+
+    .popup-box{
+      background:#fff;
+      color:#111;
+      width:min(420px,100%);
+      border-radius:18px;
+      padding:22px;
+      text-align:center;
+      box-shadow:0 12px 34px rgba(0,0,0,.35);
+    }
+
+    .popup-box h3{
+      margin-top:0;
+      margin-bottom:10px;
+      font-size:24px;
+      color:#ce1126;
+    }
+
+    .popup-box p{
+      margin:0 0 18px;
+      font-size:17px;
+      line-height:1.8;
+    }
+
+    .popup-btn{
+      padding:11px 20px;
+      border:none;
+      border-radius:12px;
+      background:#ce1126;
+      color:white;
+      font-size:16px;
+      cursor:pointer;
+    }
+
+    @media (max-width:700px){
+      .grid{
+        grid-template-columns:1fr;
+      }
+
+      .music-panel{
+        width:220px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <audio id="bgMusic"></audio>
+
+  <button class="music-toggle" onclick="toggleMusicPanel()">☰</button>
+
+  <div id="musicPanel" class="music-panel">
+    <h3>إعدادات الموسيقى</h3>
+
+    <label for="songSelect">اختيار الأغنية</label>
+    <select id="songSelect" onchange="changeSong()">
+      <option value="0">على راسي الأردن</option>
+      <option value="1">أردنية يا زين الهوية</option>
+      <option value="2">هذا الأردن</option>
+    </select>
+
+    <button class="small-btn" onclick="toggleMusic()">تشغيل / إيقاف</button>
+
+    <label class="inline-check">
+      <input type="checkbox" id="repeatSong" />
+      تكرار نفس الأغنية
+    </label>
+  </div>
+
+  <div class="page">
+    <h1>اختيار المسار</h1>
+    <p class="sub">اختاري المسار الذي تريدين البدء به داخل اللعبة</p>
+
+    <div class="grid">
+      <div class="card" onclick="selectPath('تكنولوجيا المعلومات', this)">
+        <span class="icon">💻</span>
+        <div class="title">تكنولوجيا المعلومات</div>
+        <div class="desc">نشاط تفاعلي داخل معمل الحاسوب مرتبط بيوم العلم.</div>
+      </div>
+
+      <div class="card" onclick="selectPath('تصميم', this)">
+        <span class="icon">🎨</span>
+        <div class="title">التصميم</div>
+        <div class="desc">تجربة فنية مرتبطة بالعلم من خلال التلوين أو التشكيل.</div>
+      </div>
+
+      <div class="card" onclick="selectPath('تجميل', this)">
+        <span class="icon">💄</span>
+        <div class="title">التجميل</div>
+        <div class="desc">تجربة جمالية مستوحاة من ألوان العلم الأردني.</div>
+      </div>
+
+      <div class="card" onclick="selectPath('أكاديمي', this)">
+        <span class="icon">📚</span>
+        <div class="title">الأكاديمي</div>
+        <div class="desc">أسئلة قصيرة ومتجددة عن العلم الأردني.</div>
+      </div>
+    </div>
+
+    <div id="selectedNote" class="selected-note"></div>
+
+    <div class="actions">
+      <button class="btn secondary" onclick="goBack()">رجوع</button>
+      <button class="btn" onclick="goNext()">متابعة</button>
+    </div>
+  </div>
+
+  <div id="errorPopup" class="popup-error">
+    <div class="popup-box">
+      <h3>تنبيه</h3>
+      <p id="popupMessage">اختاري مسارًا أولًا.</p>
+      <button class="popup-btn" onclick="closePopup()">حسنًا</button>
+    </div>
+  </div>
+
+  <script>
+    /* الموسيقى */
+const songs = [
+  { name: "على راسي الأردن", file: "song1.mp3" },
+  { name: "أردنية يا زين الهوية", file: "song2.mp3" },
+  { name: "هذا الأردن", file: "song4.mp3" }
+];
+
+const bgMusic = document.getElementById("bgMusic");
+const repeatSong = document.getElementById("repeatSong");
+const songSelect = document.getElementById("songSelect");
+
+let currentSongIndex = Number(localStorage.getItem("currentSongIndex") || 0);
+let savedTime = Number(localStorage.getItem("musicTime") || 0);
+let musicPaused = localStorage.getItem("musicPaused") === "true";
+
+function toggleMusicPanel(){
+  document.getElementById("musicPanel").classList.toggle("show");
+}
+
+function loadMusicState(){
+  currentSongIndex = Number(localStorage.getItem("currentSongIndex") || 0);
+  savedTime = Number(localStorage.getItem("musicTime") || 0);
+  musicPaused = localStorage.getItem("musicPaused") === "true";
+
+  if (songSelect) {
+    songSelect.value = currentSongIndex;
+  }
+
+  bgMusic.src = songs[currentSongIndex].file;
+  bgMusic.volume = 0.08;
+
+  bgMusic.addEventListener("loadedmetadata", () => {
+    if (savedTime > 0 && savedTime < bgMusic.duration) {
+      bgMusic.currentTime = savedTime;
+    }
+
+    if (!musicPaused) {
+      bgMusic.play().catch(() => {});
+    }
+  }, { once: true });
+}
+
+function saveMusicState(){
+  localStorage.setItem("currentSongIndex", currentSongIndex);
+  localStorage.setItem("musicTime", bgMusic.currentTime || 0);
+  localStorage.setItem("musicPaused", bgMusic.paused ? "true" : "false");
+}
+
+function changeSong(){
+  currentSongIndex = Number(songSelect.value);
+
+  localStorage.setItem("currentSongIndex", currentSongIndex);
+  localStorage.setItem("musicTime", 0);
+  localStorage.setItem("musicPaused", "false");
+
+  bgMusic.src = songs[currentSongIndex].file;
+  bgMusic.currentTime = 0;
+  bgMusic.volume = 0.08;
+  bgMusic.play().catch(() => {});
+}
+
+function toggleMusic(){
+  if(bgMusic.paused){
+    bgMusic.play().catch(() => {});
+    localStorage.setItem("musicPaused", "false");
+  } else {
+    bgMusic.pause();
+    localStorage.setItem("musicPaused", "true");
+  }
+}
+
+bgMusic.addEventListener("timeupdate", () => {
+  localStorage.setItem("musicTime", bgMusic.currentTime || 0);
+});
+
+bgMusic.addEventListener("ended", () => {
+  if(repeatSong.checked){
+    localStorage.setItem("musicTime", 0);
+    bgMusic.currentTime = 0;
+    bgMusic.play().catch(() => {});
+  } else {
+    currentSongIndex++;
+    if(currentSongIndex >= songs.length) currentSongIndex = 0;
+
+    localStorage.setItem("currentSongIndex", currentSongIndex);
+    localStorage.setItem("musicTime", 0);
+    localStorage.setItem("musicPaused", "false");
+
+    if(songSelect){
+      songSelect.value = currentSongIndex;
+    }
+
+    bgMusic.src = songs[currentSongIndex].file;
+    bgMusic.currentTime = 0;
+    bgMusic.play().catch(() => {});
+  }
+});
+
+window.addEventListener("beforeunload", saveMusicState);
+
+loadMusicState();
+
+    /* اختيار المسار */
+    let selectedPath = "";
+
+    function selectPath(pathName, element){
+      selectedPath = pathName;
+      localStorage.setItem("selectedPath", pathName);
+
+      document.querySelectorAll(".card").forEach(card => {
+        card.classList.remove("active");
+      });
+
+      element.classList.add("active");
+      document.getElementById("selectedNote").textContent = "المسار المختار: " + pathName;
+    }
+
+    function restorePreviousChoice(){
+      const savedMajor = localStorage.getItem("playerMajor");
+      const savedPath = localStorage.getItem("selectedPath");
+
+      let target = "";
+
+      if(savedPath && savedPath !== "لا يوجد"){
+        target = savedPath;
+      } else if(savedMajor && savedMajor !== "لا يوجد"){
+        target = savedMajor;
+      }
+
+      if(!target) return;
+
+      const cards = document.querySelectorAll(".card");
+      cards.forEach(card => {
+        const title = card.querySelector(".title").textContent.trim();
+        if(title === target){
+          card.classList.add("active");
+          selectedPath = target;
+          document.getElementById("selectedNote").textContent = "المسار المختار: " + target;
+          localStorage.setItem("selectedPath", target);
+        }
+      });
+    }
+
+    /* تنبيه */
+    function showPopup(message){
+      document.getElementById("popupMessage").textContent = message;
+      document.getElementById("errorPopup").classList.add("show");
+    }
+
+    function closePopup(){
+      document.getElementById("errorPopup").classList.remove("show");
+    }
+
+    /* التنقل */
+    function goBack(){
+     saveMusicState();
+window.location.href = "data.html";
+    }
+
+    function goNext(){
+      if(!selectedPath){
+        showPopup("اختاري مسارًا أولًا قبل المتابعة.");
+        return;
+      }
+
+      saveMusicState();
+window.location.href = "bus.html";
+    }
+
+    restorePreviousChoice();
+  </script>
+</body>
+</html>

@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لمسة وطن</title>
+  <style>
+    *{
+      box-sizing:border-box;
+    }
+
+    body{
+      margin:0;
+      font-family:Arial, sans-serif;
+      background:linear-gradient(180deg,#1a1a1a,#111);
+      color:white;
+      text-align:center;
+    }
+
+    .page{
+      max-width:900px;
+      margin:auto;
+      padding:20px 16px 40px;
+    }
+
+    h2{
+      margin:16px 0 22px;
+      font-size:28px;
+    }
+
+    .form-box{
+      background:#1f1f1f;
+      border-radius:18px;
+      padding:18px;
+      margin-bottom:18px;
+      box-shadow:0 8px 24px rgba(0,0,0,.25);
+    }
+
+    input, select{
+      width:100%;
+      padding:13px;
+      margin:8px 0;
+      border:none;
+      border-radius:12px;
+      font-size:16px;
+    }
+
+    .character-box{
+      background:#202020;
+      border-radius:18px;
+      padding:18px;
+      box-shadow:0 8px 24px rgba(0,0,0,.25);
+    }
+
+    .custom-row{
+      margin:18px 0 26px;
+    }
+
+    .custom-label{
+      font-size:18px;
+      margin-bottom:10px;
+      font-weight:bold;
+    }
+
+    .arrow-line{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .arrow-btn{
+      width:48px;
+      height:48px;
+      border:none;
+      border-radius:12px;
+      background:#ce1126;
+      color:white;
+      font-size:22px;
+      cursor:pointer;
+    }
+
+    .choice-name{
+      min-width:180px;
+      background:#fff;
+      color:#111;
+      padding:12px 14px;
+      border-radius:12px;
+      font-size:16px;
+      font-weight:bold;
+    }
+
+    .avatar-stage{
+      margin:14px auto 26px;
+      width:220px;
+      height:360px;
+      position:relative;
+      background:linear-gradient(180deg,#dfe8f5 0%, #dfe8f5 58%, #cfd8c5 58%, #cfd8c5 100%);
+      border-radius:24px;
+      overflow:hidden;
+      box-shadow:inset 0 0 0 2px rgba(255,255,255,0.15);
+    }
+
+    .avatar-shadow{
+      position:absolute;
+      bottom:18px;
+      left:50%;
+      transform:translateX(-50%);
+      width:90px;
+      height:12px;
+      background:rgba(0,0,0,.18);
+      border-radius:50%;
+      filter:blur(6px);
+    }
+
+    .avatar{
+      position:absolute;
+      bottom:28px;
+      left:50%;
+      transform:translateX(-50%);
+      width:150px;
+      height:290px;
+    }
+
+    .face{
+      position:absolute;
+      top:26px;
+      left:50%;
+      transform:translateX(-50%);
+      width:62px;
+      height:72px;
+      background:#f2c7a7;
+      border-radius:48% 48% 46% 46%;
+      z-index:8;
+    }
+
+    .eye{
+      position:absolute;
+      top:28px;
+      width:6px;
+      height:6px;
+      background:#1e0c07;
+      border-radius:50%;
+      z-index:12;
+    }
+
+    .eye.left{ left:18px; }
+    .eye.right{ right:18px; }
+
+    .hair-short{
+      position:absolute;
+      left:50%;
+      transform:translateX(-50%);
+    }
+    .hair-long{
+      position:absolute;
+      left:50%;
+      transform:translateX(-50%);
+    }
+    .hijab{
+      position:absolute;
+      left:50%;
+      transform:translateX(-50%);
+    }
+
+    /* شعر قصير أطول */
+    .hair-short{
+      top:8px;
+      width:90px;
+      height:95px;
+      background:#1e120e;
+      border-radius:45px 45px 18px 18px;
+      z-index:8;
+    }
+
+    .hair-short::before{
+      content:"";
+      position:absolute;
+      top:20px;
+      
+      width:18px;
+      height:34px;
+      background:#1e120e;
+      border-radius:14px;
+    }
+
+    .hair-short::after{
+      content:"";
+      position:absolute;
+      top:20px;
+
+      width:18px;
+      height:34px;
+      background:#1e120e;
+      border-radius:14px;
+    }
+
+    /* شعر طويل مع بقاء الوجه والعيون ظاهرين */
+    .hair-long{
+      top:8px;
+      width:90px;
+      height:120px;
+      background:#1e120e;
+      border-radius:46px 46px 16px 16px;
+      z-index:4;
+    }
+
+    .hair-long::before{
+      content:"";
+      position:absolute;
+      top:36px;
+      left:-2px;
+      width:18px;
+      height:92px;
+      background:#1e120e;
+      border-radius:14px;
+      z-index:6;
+    }
+
+    .hair-long::after{
+      content:"";
+      position:absolute;
+      top:36px;
+      right:-2px;
+      width:18px;
+      height:92px;
+      background:#1e120e;
+      border-radius:14px;
+      z-index:6;
+    }
+
+    /* حجاب أبيض */
+    .hijab{
+      top:8px;
+      width:98px;
+      height:128px;
+      background:#ffffff;
+      border-radius:54px 54px 26px 26px;
+      z-index:7;
+      box-shadow:0 0 0 2px rgba(0,0,0,.04) inset;
+    }
+
+    .body{
+      position:absolute;
+      top:105px; /* صار أقرب ومتناسق أكثر */
+      left:27%;
+      transform:translateX(-50%);
+      z-index:4;
+    }
+
+    /* مريول */
+    .school{
+      width:112px;
+      height:142px;
+      position:relative;
+    }
+
+    .school .dress{
+      position:absolute;
+     
+      left:50%;
+      transform:translateX(-50%);
+      width:98px;
+      height:114px;
+      background:#2f7f58;
+      border-radius:18px 18px 16px 16px;
+    }
+
+    .school .dress::before{
+      content:"";
+      position:absolute;
+      top:0;
+      left:50%;
+      transform:translateX(-50%);
+      width:62px;
+      height:24px;
+      background:#2f7f58;
+      border-radius:0 0 12px 12px;
+    }
+
+    .school .strap-left,
+    .school .strap-right{
+      position:absolute;
+      top:0;
+      width:18px;
+      height:64px;
+      background:#256746;
+      border-radius:12px;
+    }
+
+    .school .strap-left{ left:21px; }
+    .school .strap-right{ right:21px; }
+
+    .school .waist{
+      position:absolute;
+      top:72px;
+      left:50%;
+      transform:translateX(-50%);
+      width:84px;
+      height:8px;
+      background:#074727;
+      border-radius:10px;
+    }
+
+    /* شرعي */
+    .religious{
+      width:120px;
+      height:178px;
+      position:relative;
+    }
+
+    .religious .robe{
+      position:absolute;
+      top:10px;
+      left:55%;
+      transform:translateX(-50%);
+      width:112px;
+      height:168px;
+      border-radius:26px 26px 18px 18px;
+    }
+
+    .religious.teal .robe{
+      background:#4b6f6d;
+    }
+
+    .religious.plum .robe{
+      background:#6b4d63;
+    }
+
+    .religious .robe::before{
+      content:"";
+      position:absolute;
+      top:0;
+      left:50%;
+      transform:translateX(-50%);
+      width:54px;
+      height:20px;
+      background:rgba(255,255,255,.10);
+      border-radius:0 0 14px 14px;
+    }
+
+    .pants{
+      position:absolute;
+      top:220px;
+      left:50%;
+      transform:translateX(-50%);
+      width:64px;
+      height:54px;
+      z-index:3;
+    }
+
+    .leg{
+      position:absolute;
+      top:0;
+      width:22px;
+      height:54px;
+      border-radius:10px;
+    }
+
+    .leg.left{ left:7px; }
+    .leg.right{ right:7px; }
+
+    .pants.black .leg{ background:#151515; }
+    .pants.blue .leg{ background:#2a4f91; }
+    .pants.navy .leg{ background:#21345d; }
+
+    .actions{
+      margin-top:22px;
+      display:flex;
+      justify-content:center;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    .main-btn{
+      padding:13px 22px;
+      border:none;
+      border-radius:12px;
+      background:#ce1126;
+      color:white;
+      font-size:16px;
+      cursor:pointer;
+    }
+
+    .secondary-btn{
+      background:#444;
+    }
+
+    .music-toggle{
+      position:fixed;
+      top:14px;
+      left:14px;
+      z-index:999;
+      width:52px;
+      height:52px;
+      border:none;
+      border-radius:14px;
+      background:#ce1126;
+      color:white;
+      font-size:22px;
+      cursor:pointer;
+      box-shadow:0 6px 20px rgba(0,0,0,.25);
+    }
+
+    .music-panel{
+      position:fixed;
+      top:76px;
+      left:14px;
+      z-index:999;
+      width:250px;
+      background:#202020;
+      border-radius:16px;
+      padding:14px;
+      display:none;
+      text-align:right;
+      box-shadow:0 10px 28px rgba(0,0,0,.35);
+    }
+
+    .music-panel.show{
+      display:block;
+    }
+
+    .music-panel h3{
+      margin:0 0 10px;
+      font-size:17px;
+    }
+
+    .music-panel label{
+      display:block;
+      margin:10px 0 6px;
+      font-size:14px;
+    }
+
+    .music-panel select{
+      margin:0;
+      width:100%;
+    }
+
+    .music-panel .small-btn{
+      width:100%;
+      margin-top:10px;
+      padding:10px;
+      border:none;
+      border-radius:10px;
+      background:#ce1126;
+      color:white;
+      cursor:pointer;
+      font-size:14px;
+    }
+
+    .inline-check{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      margin-top:10px;
+      font-size:14px;
+      justify-content:flex-start;
+    }
+
+    /* نافذة الخطأ */
+    .popup-error{
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,.6);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index:2000;
+      padding:20px;
+    }
+
+    .popup-error.show{
+      display:flex;
+    }
+
+    .popup-box{
+      background:#ffffff;
+      color:#111;
+      width:min(420px, 100%);
+      border-radius:18px;
+      padding:22px;
+      text-align:center;
+      box-shadow:0 12px 34px rgba(0,0,0,.35);
+    }
+
+    .popup-box h3{
+      margin-top:0;
+      margin-bottom:10px;
+      font-size:24px;
+      color:#ce1126;
+    }
+
+    .popup-box p{
+      margin:0 0 18px;
+      font-size:17px;
+      line-height:1.8;
+    }
+
+    .popup-btn{
+      padding:11px 20px;
+      border:none;
+      border-radius:12px;
+      background:#ce1126;
+      color:white;
+      font-size:16px;
+      cursor:pointer;
+    }
+
+    @media (max-width:600px){
+      .choice-name{
+        min-width:140px;
+        font-size:14px;
+      }
+
+      .arrow-btn{
+        width:44px;
+        height:44px;
+      }
+
+      .avatar-stage{
+        width:190px;
+        height:330px;
+      }
+
+      .avatar{
+        width:140px;
+        height:270px;
+      }
+
+      .music-panel{
+        width:220px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <audio id="bgMusic"></audio>
+
+  <button class="music-toggle" onclick="toggleMusicPanel()">☰</button>
+
+  <div id="musicPanel" class="music-panel">
+    <h3>إعدادات الموسيقى</h3>
+
+    <label for="songSelect">اختيار الأغنية</label>
+    <select id="songSelect" onchange="changeSong()">
+      <option value="0">على راسي الأردن</option>
+      <option value="1">أردنية يا زين الهوية</option>
+      <option value="2">هذا الأردن</option>
+    </select>
+
+    <button class="small-btn" onclick="toggleMusic()">تشغيل / إيقاف</button>
+
+    <label class="inline-check">
+      <input type="checkbox" id="repeatSong" />
+      تكرار نفس الأغنية
+    </label>
+  </div>
+
+  <div class="page">
+    <h2>أدخلي بياناتك وصممي شخصيتك</h2>
+
+    <div class="form-box">
+      <input id="playerName" type="text" placeholder="اكتبي اسمك" />
+
+      <select id="gradeSelect" onchange="handleGradeChange()">
+        <option value="">اختاري الصف</option>
+        <option value="العاشر">العاشر</option>
+        <option value="الحادي عشر">الحادي عشر</option>
+        <option value="الثاني عشر">الثاني عشر</option>
+        <option value="معلمة">معلمة</option>
+      </select>
+
+      <select id="majorSelect" style="display:none;">
+        <option value="">اختاري التخصص</option>
+        <option value="أكاديمي">أكاديمي</option>
+        <option value="تكنولوجيا المعلومات">تكنولوجيا المعلومات</option>
+        <option value="تصميم">تصميم</option>
+        <option value="تجميل">تجميل</option>
+      </select>
+    </div>
+
+    <div class="character-box">
+      <div class="avatar-stage">
+        <div class="avatar-shadow"></div>
+
+        <div class="avatar">
+          <div id="hairShort" class="hair-short"></div>
+          <div id="hairLong" class="hair-long" style="display:none;"></div>
+          <div id="hijabShape" class="hijab" style="display:none;"></div>
+
+          <div class="face">
+            <div class="eye left"></div>
+            <div class="eye right"></div>
+          </div>
+
+          <div id="bodyWrap" class="body school">
+            <div class="strap-left"></div>
+            <div class="strap-right"></div>
+            <div class="dress"></div>
+            <div class="waist"></div>
+          </div>
+
+          <div id="pantsWrap" class="pants black">
+            <div class="leg left"></div>
+            <div class="leg right"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="custom-row">
+        <div class="custom-label">الرأس</div>
+        <div class="arrow-line">
+          <button class="arrow-btn" onclick="changeHead(-1)">◀</button>
+          <div id="headName" class="choice-name">شعر قصير</div>
+          <button class="arrow-btn" onclick="changeHead(1)">▶</button>
+        </div>
+      </div>
+
+      <div class="custom-row">
+        <div class="custom-label">اللباس</div>
+        <div class="arrow-line">
+          <button class="arrow-btn" onclick="changeOutfit(-1)">◀</button>
+          <div id="outfitName" class="choice-name">مريول</div>
+          <button class="arrow-btn" onclick="changeOutfit(1)">▶</button>
+        </div>
+      </div>
+
+      <div class="custom-row" id="pantsRow">
+        <div class="custom-label">البنطال</div>
+        <div class="arrow-line">
+          <button class="arrow-btn" onclick="changePants(-1)">◀</button>
+          <div id="pantsName" class="choice-name">أسود</div>
+          <button class="arrow-btn" onclick="changePants(1)">▶</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="main-btn secondary-btn" onclick="goBack()">رجوع</button>
+      <button class="main-btn" onclick="goNext()">التالي</button>
+    </div>
+  </div>
+
+  <!-- رسالة الخطأ -->
+  <div id="errorPopup" class="popup-error">
+    <div class="popup-box">
+      <h3>تنبيه</h3>
+      <p id="popupMessage">يوجد خطأ.</p>
+      <button class="popup-btn" onclick="closePopup()">حسنًا</button>
+    </div>
+  </div>
+
+  <script>
+const songs = [
+  { name: "على راسي الأردن", file: "song1.mp3" },
+  { name: "أردنية يا زين الهوية", file: "song2.mp3" },
+  { name: "هذا الأردن", file: "song4.mp3" }
+];
+
+const bgMusic = document.getElementById("bgMusic");
+const repeatSong = document.getElementById("repeatSong");
+const songSelect = document.getElementById("songSelect");
+
+let currentSongIndex = Number(localStorage.getItem("currentSongIndex") || 0);
+let savedTime = Number(localStorage.getItem("musicTime") || 0);
+let musicPaused = localStorage.getItem("musicPaused") === "true";
+
+function toggleMusicPanel(){
+  document.getElementById("musicPanel").classList.toggle("show");
+}
+
+function loadMusicState(){
+  currentSongIndex = Number(localStorage.getItem("currentSongIndex") || 0);
+  savedTime = Number(localStorage.getItem("musicTime") || 0);
+  musicPaused = localStorage.getItem("musicPaused") === "true";
+
+  if (songSelect) {
+    songSelect.value = currentSongIndex;
+  }
+
+  bgMusic.src = songs[currentSongIndex].file;
+  bgMusic.volume = 0.08;
+
+  bgMusic.addEventListener("loadedmetadata", () => {
+    if (savedTime > 0 && savedTime < bgMusic.duration) {
+      bgMusic.currentTime = savedTime;
+    }
+
+    if (!musicPaused) {
+      bgMusic.play().catch(() => {});
+    }
+  }, { once: true });
+}
+
+function saveMusicState(){
+  localStorage.setItem("currentSongIndex", currentSongIndex);
+  localStorage.setItem("musicTime", bgMusic.currentTime || 0);
+  localStorage.setItem("musicPaused", bgMusic.paused ? "true" : "false");
+}
+
+function changeSong(){
+  currentSongIndex = Number(songSelect.value);
+
+  localStorage.setItem("currentSongIndex", currentSongIndex);
+  localStorage.setItem("musicTime", 0);
+  localStorage.setItem("musicPaused", "false");
+
+  bgMusic.src = songs[currentSongIndex].file;
+  bgMusic.currentTime = 0;
+  bgMusic.volume = 0.08;
+  bgMusic.play().catch(() => {});
+}
+
+function toggleMusic(){
+  if(bgMusic.paused){
+    bgMusic.play().catch(() => {});
+    localStorage.setItem("musicPaused", "false");
+  } else {
+    bgMusic.pause();
+    localStorage.setItem("musicPaused", "true");
+  }
+}
+
+bgMusic.addEventListener("timeupdate", () => {
+  localStorage.setItem("musicTime", bgMusic.currentTime || 0);
+});
+
+bgMusic.addEventListener("ended", () => {
+  if(repeatSong.checked){
+    localStorage.setItem("musicTime", 0);
+    bgMusic.currentTime = 0;
+    bgMusic.play().catch(() => {});
+  } else {
+    currentSongIndex++;
+    if(currentSongIndex >= songs.length) currentSongIndex = 0;
+
+    localStorage.setItem("currentSongIndex", currentSongIndex);
+    localStorage.setItem("musicTime", 0);
+    localStorage.setItem("musicPaused", "false");
+
+    if(songSelect){
+      songSelect.value = currentSongIndex;
+    }
+
+    bgMusic.src = songs[currentSongIndex].file;
+    bgMusic.currentTime = 0;
+    bgMusic.play().catch(() => {});
+  }
+});
+
+window.addEventListener("beforeunload", saveMusicState);
+
+loadMusicState();
+
+    function handleGradeChange(){
+      const grade = document.getElementById("gradeSelect").value;
+      const major = document.getElementById("majorSelect");
+      if(grade === "معلمة"){
+        major.style.display = "none";
+        major.value = "";
+      } else if(grade){
+        major.style.display = "block";
+      } else {
+        major.style.display = "none";
+        major.value = "";
+      }
+    }
+
+    const headOptions = [
+      { key: "short", label: "شعر قصير" },
+      { key: "long", label: "شعر طويل" },
+      { key: "hijab", label: "حجاب أبيض" }
+    ];
+
+    const outfitOptions = [
+      { key: "school", label: "مريول" },
+      { key: "religious-teal", label: "شرعي زيتي" },
+      { key: "religious-plum", label: "شرعي خمري" }
+    ];
+
+    const pantsOptions = [
+      { key: "black", label: "أسود" },
+      { key: "blue", label: "أزرق" },
+      { key: "navy", label: "كحلي" }
+    ];
+
+    let headIndex = 0;
+    let outfitIndex = 0;
+    let pantsIndex = 0;
+
+    function updateHead(){
+      document.getElementById("hairShort").style.display = "none";
+      document.getElementById("hairLong").style.display = "none";
+      document.getElementById("hijabShape").style.display = "none";
+
+      const current = headOptions[headIndex].key;
+      if(current === "short") document.getElementById("hairShort").style.display = "block";
+      if(current === "long") document.getElementById("hairLong").style.display = "block";
+      if(current === "hijab") document.getElementById("hijabShape").style.display = "block";
+
+      document.getElementById("headName").textContent = headOptions[headIndex].label;
+    }
+
+    function changeHead(dir){
+      headIndex += dir;
+      if(headIndex < 0) headIndex = headOptions.length - 1;
+      if(headIndex >= headOptions.length) headIndex = 0;
+      updateHead();
+    }
+
+    function updateOutfit(){
+      const bodyWrap = document.getElementById("bodyWrap");
+      const pantsRow = document.getElementById("pantsRow");
+      const pantsWrap = document.getElementById("pantsWrap");
+      const current = outfitOptions[outfitIndex].key;
+
+      if(current === "school"){
+        bodyWrap.className = "body school";
+        bodyWrap.innerHTML = `
+          <div class="strap-left"></div>
+          <div class="strap-right"></div>
+          <div class="dress"></div>
+          <div class="waist"></div>
+        `;
+        pantsRow.style.display = "block";
+        pantsWrap.style.display = "block";
+      } else if(current === "religious-teal"){
+        bodyWrap.className = "body religious teal";
+        bodyWrap.innerHTML = '<div class="robe"></div>';
+        pantsRow.style.display = "none";
+        pantsWrap.style.display = "none";
+      } else {
+        bodyWrap.className = "body religious plum";
+        bodyWrap.innerHTML = '<div class="robe"></div>';
+        pantsRow.style.display = "none";
+        pantsWrap.style.display = "none";
+      }
+
+      document.getElementById("outfitName").textContent = outfitOptions[outfitIndex].label;
+    }
+
+    function changeOutfit(dir){
+      outfitIndex += dir;
+      if(outfitIndex < 0) outfitIndex = outfitOptions.length - 1;
+      if(outfitIndex >= outfitOptions.length) outfitIndex = 0;
+      updateOutfit();
+    }
+
+    function updatePants(){
+      const pantsWrap = document.getElementById("pantsWrap");
+      pantsWrap.className = "pants " + pantsOptions[pantsIndex].key;
+      pantsWrap.innerHTML = `
+        <div class="leg left"></div>
+        <div class="leg right"></div>
+      `;
+      document.getElementById("pantsName").textContent = pantsOptions[pantsIndex].label;
+    }
+
+    function changePants(dir){
+      pantsIndex += dir;
+      if(pantsIndex < 0) pantsIndex = pantsOptions.length - 1;
+      if(pantsIndex >= pantsOptions.length) pantsIndex = 0;
+      updatePants();
+    }
+
+    updateHead();
+    updateOutfit();
+    updatePants();
+
+    function goBack(){
+  localStorage.setItem("musicPaused", "true");
+  localStorage.setItem("musicTime", 0);
+  localStorage.setItem("currentSongIndex", 0);
+  window.location.href = "intro.html";
+}
+
+    function showPopup(message){
+      document.getElementById("popupMessage").textContent = message;
+      document.getElementById("errorPopup").classList.add("show");
+    }
+
+    function closePopup(){
+      document.getElementById("errorPopup").classList.remove("show");
+    }
+
+    function isValidArabicLikeName(name){
+      const cleaned = name.trim();
+      if(cleaned.length < 3) return false;
+      const hasLetters = /[A-Za-z\u0600-\u06FF]/.test(cleaned);
+      const onlyValidChars = /^[A-Za-z\u0600-\u06FF\s]+$/.test(cleaned);
+      return hasLetters && onlyValidChars;
+    }
+
+    function goNext(){
+      const name = document.getElementById("playerName").value.trim();
+      const grade = document.getElementById("gradeSelect").value;
+      const major = document.getElementById("majorSelect").value;
+
+      if(!isValidArabicLikeName(name)){
+        showPopup("اكتبي اسمًا صحيحًا قبل المتابعة.");
+        return;
+      }
+
+      if(!grade){
+        showPopup("اختاري الصف قبل المتابعة.");
+        return;
+      }
+
+      if(grade !== "معلمة" && !major){
+        showPopup("اختاري التخصص قبل المتابعة.");
+        return;
+      }
+
+      localStorage.setItem("playerName", name);
+      localStorage.setItem("playerGrade", grade);
+      localStorage.setItem("playerMajor", grade === "معلمة" ? "لا يوجد" : major);
+      localStorage.setItem("playerHead", headOptions[headIndex].label);
+      localStorage.setItem("playerOutfit", outfitOptions[outfitIndex].label);
+      localStorage.setItem("playerPants", outfitOptions[outfitIndex].key === "school" ? pantsOptions[pantsIndex].label : "لا يوجد");
+saveMusicState();
+window.location.href = "major.html";
+    }
+  </script>
+</body>
+</html>

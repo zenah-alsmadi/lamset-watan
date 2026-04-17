@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لمسة وطن</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    overflow:hidden;
+}
+
+.bg{
+    width:100%;
+    height:100vh;
+    object-fit:cover;
+}
+
+.overlay{
+    position:absolute;
+    top:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.5);
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    color:white;
+    text-align:center;
+}
+
+h1{
+    font-size:30px;
+}
+
+#anthem{
+    font-size:20px;
+    margin:20px;
+}
+
+button{
+    padding:12px 20px;
+    border:none;
+    border-radius:10px;
+    background:red;
+    color:white;
+    font-size:18px;
+}
+
+/* ✅ انستغرام */
+.insta{
+    position:fixed;
+    bottom:15px;
+    left:15px;
+    width:42px;
+    height:42px;
+    z-index:999;
+    cursor:pointer;
+}
+</style>
+
+</head>
+
+<body>
+
+<img src="assembly.png" class="bg">
+
+<div class="overlay">
+    <h1>يوم العلم الأردني 🇯🇴</h1>
+    <p id="anthem"></p>
+    <button onclick="skip()">تخطي</button>
+</div>
+
+<!-- ✅ ايقونة الانستغرام -->
+<a href="https://www.instagram.com/zenah._.09?igsh=MWxkYms1Y2l3MDF4MA==" target="_blank">
+<img class="insta" src="https://upload.wikimedia.org/wikipedia/commons/a/a5/Instagram_icon.png">
+</a>
+   
+<script>
+const lines = [
+"خافق في المعالي والمنى",
+"عربي الظلال والسنا",
+"في الذرى والأعالي فوق هام الرجال",
+"زاهيا أهيبا",
+"حيه في الصباح والسرى",
+"في ابتسام الاقاح والشذى",
+"يا شعار الجلال والتماع الجمال",
+"والإباء في الربى",
+"من نسيج الجهاد والفدا",
+"واحتدام الطراد في المدى",
+"من صفاء الليالي وانطلاق الخيال",
+"ساجيا طيبا",
+"سر بنا للفخار والعلا",
+"وارعنا للنضال جحفلا",
+"في مجال الطعان وانفجار الزمان",
+"ظافراً اغلبا"
+];
+
+let i = 0;
+let moved = false;
+
+function showLines(){
+    if(moved) return;
+
+    if(i < lines.length){
+        document.getElementById("anthem").innerText = lines[i];
+        i++;
+        setTimeout(showLines, 1500);
+    } else {
+        goNext();
+    }
+}
+
+function skip(){
+    goNext();
+}
+
+function goNext(){
+    if(moved) return;
+    moved = true;
+
+    localStorage.setItem("musicPaused", "false");
+    localStorage.setItem("musicTime", 0);
+    localStorage.setItem("currentSongIndex", 0);
+    window.location.href = "data.html";
+}
+
+showLines();
+</script>
+
+</body>
+</html>

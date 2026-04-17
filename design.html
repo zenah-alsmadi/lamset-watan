@@ -1,0 +1,1743 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لمسة وطن</title>
+  <style>
+    *{
+      box-sizing:border-box;
+    }
+
+    body{
+      margin:0;
+      font-family:Arial, sans-serif;
+      background:#111;
+      color:white;
+      overflow:hidden;
+    }
+
+    .screen{
+      display:none;
+      width:100%;
+      height:100vh;
+    }
+
+    .screen.active{
+      display:block;
+    }
+
+    .music-toggle{
+      position:fixed;
+      top:14px;
+      left:14px;
+      z-index:9999;
+      width:52px;
+      height:52px;
+      border:none;
+      border-radius:14px;
+      background:#ce1126;
+      color:white;
+      font-size:22px;
+      cursor:pointer;
+      box-shadow:0 6px 20px rgba(0,0,0,.25);
+    }
+
+    .music-panel{
+      position:fixed;
+      top:76px;
+      left:14px;
+      z-index:9999;
+      width:250px;
+      background:#202020;
+      border-radius:16px;
+      padding:14px;
+      display:none;
+      text-align:right;
+      box-shadow:0 10px 28px rgba(0,0,0,.35);
+    }
+
+    .music-panel.show{
+      display:block;
+    }
+
+    .music-panel h3{
+      margin:0 0 10px;
+      font-size:17px;
+    }
+
+    .music-panel label{
+      display:block;
+      margin:10px 0 6px;
+      font-size:14px;
+    }
+
+    .music-panel select{
+      margin:0;
+      width:100%;
+      padding:12px;
+      border:none;
+      border-radius:10px;
+      font-size:15px;
+    }
+
+    .music-panel .small-btn{
+      width:100%;
+      margin-top:10px;
+      padding:10px;
+      border:none;
+      border-radius:10px;
+      background:#ce1126;
+      color:white;
+      cursor:pointer;
+      font-size:14px;
+    }
+
+    .inline-check{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      margin-top:10px;
+      font-size:14px;
+      justify-content:flex-start;
+    }
+
+    .cinema-wrap{
+      position:relative;
+      width:100%;
+      height:100vh;
+      overflow:hidden;
+      background:#000;
+    }
+
+    .lab-image{
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      animation:softCinemaMove 6s ease-in-out forwards;
+      filter:brightness(.95);
+      transform:scale(1.05);
+    }
+
+    .cinema-overlay{
+      position:absolute;
+      inset:0;
+      background:linear-gradient(180deg, rgba(0,0,0,.18), rgba(0,0,0,.38));
+    }
+
+    .cinema-text{
+      position:absolute;
+      top:10%;
+      right:50%;
+      transform:translateX(50%);
+      width:min(860px, 90%);
+      text-align:center;
+      background:rgba(0,0,0,.35);
+      padding:18px;
+      border-radius:18px;
+      backdrop-filter:blur(5px);
+    }
+
+    .cinema-text h1{
+      margin:0 0 10px;
+      font-size:clamp(28px,4vw,42px);
+    }
+
+    .cinema-text p{
+      margin:0;
+      font-size:clamp(16px,2vw,22px);
+      color:#f4f4f4;
+      line-height:1.8;
+    }
+
+    .player-hint{
+      position:absolute;
+      bottom:16%;
+      right:50%;
+      transform:translateX(50%);
+      background:rgba(206,17,38,.92);
+      color:white;
+      padding:10px 16px;
+      border-radius:14px;
+      font-size:15px;
+      font-weight:bold;
+      box-shadow:0 8px 18px rgba(0,0,0,.25);
+      animation:pulse 1.6s infinite;
+    }
+
+    @keyframes softCinemaMove{
+      0%{ transform:scale(1.05) translateX(2%); }
+      100%{ transform:scale(1.08) translateX(-2%); }
+    }
+
+    @keyframes pulse{
+      0%,100%{ transform:translateX(50%) scale(1); }
+      50%{ transform:translateX(50%) scale(1.04); }
+    }
+
+    .game-page{
+      width:100%;
+      height:100vh;
+      background:linear-gradient(180deg,#151515,#101010);
+      padding:84px 14px 16px;
+      overflow:auto;
+    }
+
+    .game-shell{
+      max-width:1240px;
+      margin:auto;
+      display:grid;
+      grid-template-columns:320px 1fr;
+      gap:18px;
+      align-items:start;
+    }
+
+    .panel{
+      background:#1f1f1f;
+      border-radius:20px;
+      padding:18px;
+      box-shadow:0 8px 24px rgba(0,0,0,.25);
+    }
+
+    .panel h2{
+      margin-top:0;
+      font-size:24px;
+    }
+
+    .panel p{
+      color:#ddd;
+      line-height:1.9;
+      font-size:15px;
+    }
+
+    .step-badge{
+      display:inline-block;
+      background:#ce1126;
+      color:white;
+      padding:8px 12px;
+      border-radius:999px;
+      font-size:14px;
+      margin-bottom:12px;
+      font-weight:bold;
+    }
+
+    .main-btn{
+      padding:12px 18px;
+      border:none;
+      border-radius:12px;
+      background:#ce1126;
+      color:white;
+      font-size:15px;
+      cursor:pointer;
+    }
+
+    .sec-btn{
+      background:#444;
+    }
+
+    .task-actions{
+      margin-top:16px;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .result-note{
+      margin-top:14px;
+      min-height:24px;
+      color:#ffe5a5;
+      font-weight:bold;
+      line-height:1.8;
+    }
+
+    .workspace{
+      background:#ddd0bc;
+      border-radius:24px;
+      min-height:740px;
+      padding:20px;
+      color:#111;
+      box-shadow:0 10px 30px rgba(0,0,0,.20);
+      position:relative;
+      overflow:hidden;
+    }
+
+    .workspace::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:
+        linear-gradient(rgba(255,255,255,.08), rgba(0,0,0,.04)),
+        repeating-linear-gradient(
+          90deg,
+          rgba(255,255,255,.02) 0,
+          rgba(255,255,255,.02) 26px,
+          rgba(0,0,0,.015) 26px,
+          rgba(0,0,0,.015) 52px
+        );
+      pointer-events:none;
+    }
+
+    .workspace-inner{
+      position:relative;
+      z-index:2;
+    }
+
+    .board-title{
+      text-align:center;
+      font-size:28px;
+      font-weight:bold;
+      margin-bottom:16px;
+    }
+
+    .subtext{
+      text-align:center;
+      color:#333;
+      margin-bottom:18px;
+      line-height:1.8;
+      font-size:16px;
+    }
+
+    .mode-cards{
+      max-width:860px;
+      margin:40px auto 0;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:20px;
+    }
+
+    .mode-card{
+      background:#fffaf1;
+      border:3px solid #d6c1a7;
+      border-radius:22px;
+      padding:24px;
+      text-align:center;
+      cursor:pointer;
+      transition:.2s;
+      box-shadow:0 8px 18px rgba(0,0,0,.08);
+    }
+
+    .mode-card:hover{
+      transform:translateY(-3px);
+      border-color:#ce1126;
+    }
+
+    .mode-card h3{
+      margin:0 0 12px;
+      font-size:28px;
+      color:#5f351b;
+    }
+
+    .mode-card p{
+      margin:0;
+      color:#333;
+      line-height:1.9;
+      font-size:17px;
+    }
+
+    .clay-station, .art-station, .coloring-station{
+      display:none;
+      max-width:920px;
+      margin:0 auto;
+    }
+
+    .tool-list{
+      display:grid;
+      gap:10px;
+      margin-top:12px;
+    }
+
+    .tool-btn{
+      width:100%;
+      padding:12px;
+      border:none;
+      border-radius:12px;
+      background:#343434;
+      color:white;
+      cursor:pointer;
+      font-size:15px;
+      text-align:center;
+    }
+
+    .tool-btn.active{
+      background:#6a4620;
+      outline:2px solid #ffd166;
+    }
+
+    .clay-progress-wrap{
+      width:100%;
+      max-width:520px;
+      height:16px;
+      margin:0 auto 18px;
+      border-radius:999px;
+      background:#c6b49e;
+      overflow:hidden;
+    }
+
+    .clay-progress{
+      height:100%;
+      width:0%;
+      background:#8b5e3c;
+      transition:.15s;
+    }
+
+    .clay-board{
+      position:relative;
+      width:min(700px, 100%);
+      height:380px;
+      margin:auto;
+      border-radius:28px;
+      background:linear-gradient(180deg,#f3e5d1,#ead7bd);
+      border:4px solid #b7936e;
+      overflow:hidden;
+      box-shadow:inset 0 8px 24px rgba(0,0,0,.08);
+      touch-action:none;
+      cursor:grab;
+    }
+
+    .clay-board:active{
+      cursor:grabbing;
+    }
+
+    .clay-mass{
+      position:absolute;
+      left:50%;
+      top:50%;
+      transform:translate(-50%, -50%);
+      background:#8b5e3c;
+      border-radius:42% 58% 45% 55% / 47% 42% 58% 53%;
+      box-shadow:
+        inset -14px -10px 18px rgba(0,0,0,.16),
+        inset 10px 10px 16px rgba(255,255,255,.10),
+        0 10px 20px rgba(0,0,0,.12);
+      transition:width .3s, height .3s, border-radius .3s, transform .2s;
+    }
+
+    .clay-stage-0{ width:290px; height:200px; }
+    .clay-stage-1{ width:340px; height:210px; border-radius:38% 62% 40% 60% / 45% 40% 60% 55%; }
+    .clay-stage-2{ width:420px; height:220px; border-radius:34% 66% 34% 66% / 40% 38% 62% 60%; }
+    .clay-stage-3{ width:520px; height:210px; border-radius:24px; }
+
+    .spread-instruction{
+      margin-top:16px;
+      font-size:17px;
+      font-weight:bold;
+      color:#5f351b;
+      text-align:center;
+    }
+
+    .design-board{
+      width:min(860px, 100%);
+      margin:0 auto;
+      background:linear-gradient(180deg,#f6ead9,#edd8be);
+      border:4px solid #b7936e;
+      border-radius:26px;
+      padding:20px;
+      min-height:580px;
+    }
+
+    .helper-note{
+      background:#fff8ee;
+      border:2px solid #d9b88e;
+      border-radius:14px;
+      padding:12px 14px;
+      margin-bottom:14px;
+      text-align:center;
+      color:#5f351b;
+      font-weight:bold;
+      line-height:1.8;
+    }
+
+    .plaque{
+      position:relative;
+      width:min(690px, 100%);
+      height:340px;
+      margin:0 auto 18px;
+      background:#8b5e3c;
+      border-radius:22px;
+      box-shadow:
+        inset 0 10px 20px rgba(255,255,255,.08),
+        inset 0 -10px 20px rgba(0,0,0,.12);
+      overflow:hidden;
+    }
+
+    .flag-zone{
+      position:absolute;
+      cursor:pointer;
+      transition:.15s;
+      border:2px solid transparent;
+      z-index:2;
+    }
+
+    .flag-zone:hover{
+      border-color:rgba(255,255,255,.35);
+    }
+
+    .zone-black{
+      top:0;
+      left:0;
+      width:100%;
+      height:33.333%;
+      background:#8b5e3c;
+    }
+
+    .zone-white{
+      top:33.333%;
+      left:0;
+      width:100%;
+      height:33.333%;
+      background:#8b5e3c;
+    }
+
+    .zone-green{
+      top:66.666%;
+      left:0;
+      width:100%;
+      height:33.334%;
+      background:#8b5e3c;
+    }
+
+    .zone-red{
+      top:0;
+      left:0;
+      width:100%;
+      height:100%;
+      background:#8b5e3c;
+      clip-path:polygon(35% 50%, 0 0, 0 100%);
+    }
+
+    .zone-star{
+      position:absolute;
+      left:48px;
+      top:50%;
+      transform:translateY(-50%);
+      width:56px;
+      height:56px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:#ffffff;
+      font-size:31px;
+      font-weight:bold;
+      z-index:8;
+      pointer-events:none;
+      text-shadow:0 0 4px rgba(0,0,0,.25);
+    }
+
+    .carve-svg{
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      z-index:6;
+      pointer-events:none;
+      overflow:visible;
+    }
+
+    .carve-path{
+      fill:none;
+      stroke:rgba(255,245,220,.98);
+      stroke-width:12;
+      stroke-linecap:round;
+      filter:drop-shadow(0 1px 1px rgba(255,255,255,.15));
+      transition:stroke .2s ease;
+    }
+
+    .carve-path.done{
+      stroke:rgba(61,35,18,.9);
+      filter:none;
+    }
+
+    .drag-node{
+      position:absolute;
+      width:30px;
+      height:30px;
+      border-radius:50%;
+      background:radial-gradient(circle at 35% 35%, #ffffff, #f6f6f6 60%, #d6d6d6 100%);
+      border:2px solid rgba(255,255,255,.95);
+      box-shadow:0 4px 12px rgba(0,0,0,.22);
+      z-index:9;
+      cursor:grab;
+      touch-action:none;
+      display:none;
+    }
+
+    .drag-node:active{
+      cursor:grabbing;
+    }
+
+    .chip{
+      position:absolute;
+      width:7px;
+      height:7px;
+      background:#6d4529;
+      border-radius:2px;
+      opacity:0;
+      z-index:9;
+      animation:chipPop .7s ease-out forwards;
+    }
+
+    @keyframes chipPop{
+      0%{
+        opacity:1;
+        transform:translate(0,0) scale(1);
+      }
+      100%{
+        opacity:0;
+        transform:translate(var(--dx), var(--dy)) scale(.4);
+      }
+    }
+
+    .palette{
+      display:flex;
+      justify-content:center;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-top:6px;
+    }
+
+    .color-btn{
+      width:54px;
+      height:54px;
+      border-radius:50%;
+      border:3px solid white;
+      cursor:pointer;
+      box-shadow:0 6px 14px rgba(0,0,0,.18);
+    }
+
+    .color-btn.active{
+      outline:4px solid #ffd166;
+      transform:scale(1.06);
+    }
+
+    .color-black{ background:#111; }
+    .color-white{ background:#ffffff; }
+    .color-green{ background:#007a3d; }
+    .color-red{ background:#ce1126; }
+
+    .status-box{
+      margin-top:16px;
+      text-align:center;
+      font-weight:bold;
+      font-size:17px;
+      line-height:1.9;
+      color:#5f351b;
+    }
+
+    .final-score{
+      margin-top:20px;
+      padding:16px;
+      border-radius:16px;
+      background:#fff;
+      font-size:18px;
+      font-weight:bold;
+      line-height:1.9;
+      display:none;
+      text-align:center;
+    }
+
+    .shine-layer{
+      position:absolute;
+      inset:-20%;
+      background:
+        linear-gradient(
+          115deg,
+          rgba(255,255,255,0) 0%,
+          rgba(255,255,255,0) 35%,
+          rgba(255,255,255,.20) 45%,
+          rgba(255,255,255,.42) 50%,
+          rgba(255,255,255,.18) 55%,
+          rgba(255,255,255,0) 65%,
+          rgba(255,255,255,0) 100%
+        );
+      opacity:0;
+      transform:translateX(-120%) rotate(8deg);
+      pointer-events:none;
+      z-index:7;
+    }
+
+    .shine-layer.show{
+      opacity:1;
+      animation:glossMove 1.4s ease-in-out forwards;
+    }
+
+    @keyframes glossMove{
+      0%{
+        transform:translateX(-120%) rotate(8deg);
+        opacity:0;
+      }
+      15%{
+        opacity:1;
+      }
+      100%{
+        transform:translateX(120%) rotate(8deg);
+        opacity:1;
+      }
+    }
+
+    .legend-box{
+      background:#fff7ec;
+      border:2px solid #d9b88e;
+      border-radius:16px;
+      padding:16px;
+      margin-bottom:16px;
+      text-align:center;
+    }
+
+    .legend-items{
+      display:flex;
+      justify-content:center;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-top:10px;
+    }
+
+    .legend-item{
+      background:#fff;
+      border-radius:12px;
+      padding:10px 14px;
+      font-weight:bold;
+      color:#333;
+      border:1px solid #ddd;
+    }
+
+    .grid-wrap{
+      width:min(790px, 100%);
+      margin:0 auto;
+      background:linear-gradient(180deg,#f7ebda,#edd8be);
+      border:4px solid #b7936e;
+      border-radius:26px;
+      padding:18px;
+    }
+
+    .pixel-board{
+      position:relative;
+      width:620px;
+      max-width:100%;
+      margin:0 auto;
+      display:grid;
+      grid-template-columns:repeat(20, 1fr);
+      gap:2px;
+      background:#6f533d;
+      padding:10px;
+      border-radius:16px;
+      direction:ltr;
+    }
+
+    .pixel{
+      aspect-ratio:1/1;
+      background:#f6efe5;
+      border-radius:4px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:11px;
+      font-weight:bold;
+      color:#7f694e;
+      cursor:pointer;
+      user-select:none;
+      transition:.15s;
+    }
+
+    .pixel:hover{
+      transform:scale(1.05);
+    }
+
+    .pixel.done{
+      color:transparent;
+    }
+
+    .popup-error{
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,.6);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index:20000;
+      padding:20px;
+    }
+
+    .popup-error.show{
+      display:flex;
+    }
+
+    .popup-box{
+      background:#fff;
+      color:#111;
+      width:min(420px, 100%);
+      border-radius:18px;
+      padding:22px;
+      text-align:center;
+      box-shadow:0 12px 34px rgba(0,0,0,.35);
+    }
+
+    .popup-box h3{
+      margin-top:0;
+      margin-bottom:10px;
+      font-size:24px;
+      color:#ce1126;
+    }
+
+    .popup-box p{
+      margin:0 0 18px;
+      font-size:17px;
+      line-height:1.8;
+    }
+
+    .popup-btn{
+      padding:11px 20px;
+      border:none;
+      border-radius:12px;
+      background:#ce1126;
+      color:white;
+      font-size:16px;
+      cursor:pointer;
+    }
+
+    @media (max-width:920px){
+      .game-shell{
+        grid-template-columns:1fr;
+      }
+
+      .mode-cards{
+        grid-template-columns:1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <audio id="bgMusic"></audio>
+
+  <button class="music-toggle" onclick="toggleMusicPanel()">☰</button>
+
+  <div id="musicPanel" class="music-panel">
+    <h3>إعدادات الموسيقى</h3>
+    <label for="songSelect">اختيار الأغنية</label>
+    <select id="songSelect" onchange="changeSong()">
+      <option value="0">على راسي الأردن</option>
+      <option value="1">أردنية يا زين الهوية</option>
+      <option value="2">هذا الأردن</option>
+    </select>
+
+    <button class="small-btn" onclick="toggleMusic()">تشغيل / إيقاف</button>
+
+    <label class="inline-check">
+      <input type="checkbox" id="repeatSong" />
+      تكرار نفس الأغنية
+    </label>
+  </div>
+
+  <section id="cinemaScreen" class="screen active">
+    <div class="cinema-wrap">
+      <img src="design.png" class="lab-image" alt="معمل التصميم">
+      <div class="cinema-overlay"></div>
+      <div class="cinema-text">
+        <h1>معمل التصميم</h1>
+        <p>اختاري بين تشكيل عمل بالصلصال أو تلوين العلم بطريقة فنية.</p>
+      </div>
+      <div class="player-hint">بدء النشاط الفني...</div>
+    </div>
+  </section>
+
+  <section id="gameScreen" class="screen">
+    <div class="game-page">
+      <div class="game-shell">
+        <div class="panel">
+          <div class="step-badge" id="stepBadge">اختيار النشاط</div>
+          <h2 id="sideTitle">نشاط التصميم</h2>
+          <p id="sideDesc">اختاري النشاط الذي تريدين البدء به.</p>
+
+          <div id="selectionSide">
+            <div class="result-note">يمكنك اختيار الصلصال أو تلوين العلم.</div>
+          </div>
+
+          <div id="claySide" style="display:none;">
+            <div class="tool-list" id="phase2SideTools" style="display:none;">
+              <button class="tool-btn active" id="paintToolBtn" onclick="setActionMode('paint')">أداة التلوين</button>
+              <button class="tool-btn" id="shineToolBtn" onclick="setActionMode('shine')">طبقة اللمعة</button>
+            </div>
+            <div class="result-note" id="clayNote">ابدئي بالنشاط.</div>
+          </div>
+
+          <div id="coloringSide" style="display:none;">
+            <div class="result-note" id="coloringNote">اختاري اللون ثم لوّني المربعات المطابقة للأرقام.</div>
+          </div>
+
+          <div class="task-actions">
+            <button class="main-btn" id="mainActionBtn" onclick="handleMainAction()" style="display:none;">التالي</button>
+            <button class="main-btn sec-btn" onclick="goBackToMajor()">رجوع للمسارات</button>
+            <button class="main-btn sec-btn" onclick="skipToEnd()">الذهاب للنهاية</button>
+          </div>
+        </div>
+
+        <div class="workspace">
+          <div class="workspace-inner">
+            <div class="board-title">نشاط التصميم الفني</div>
+            <div class="subtext" id="boardSubtext">اختاري نوع النشاط الفني الذي تريدينه.</div>
+
+            <div id="selectionScreenInner">
+              <div class="mode-cards">
+                <div class="mode-card" onclick="startClayMode()">
+                  <h3>الصلصال</h3>
+                  <p>فرد الصلصال ثم سحب دائرة النحت على الخطوط، وبعدها التلوين واللمعة.</p>
+                </div>
+
+                <div class="mode-card" onclick="startColoringMode()">
+                  <h3>تلوين العلم</h3>
+                  <p>تلوين شبكة مربعات بالأرقام والألوان حتى يكتمل شكل العلم الأردني.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="clay-station" id="phase1Workspace">
+              <div class="clay-progress-wrap">
+                <div class="clay-progress" id="clayProgressBar"></div>
+              </div>
+
+              <div class="clay-board" id="clayBoard">
+                <div class="clay-mass clay-stage-0" id="clayMass"></div>
+              </div>
+
+              <div class="spread-instruction" id="spreadText">تقدّم الفرد: 0%</div>
+            </div>
+
+            <div class="art-station" id="phase2Workspace">
+              <div class="design-board">
+                <div class="helper-note">
+                  اسحبي الدائرة البيضاء على الخطوط فقط. النجمة جاهزة من البداية.
+                </div>
+
+                <div class="plaque" id="plaque">
+                  <div class="flag-zone zone-black" data-zone="black"></div>
+                  <div class="flag-zone zone-white" data-zone="white"></div>
+                  <div class="flag-zone zone-green" data-zone="green"></div>
+                  <div class="flag-zone zone-red" data-zone="red"></div>
+                  <div class="zone-star" id="zoneStar">✷</div>
+
+                  <svg class="carve-svg" viewBox="0 0 690 340" preserveAspectRatio="none">
+                    <!-- طولنا الخطين لقدام من الجهة الثانية فقط -->
+                    <path id="pathLine1" class="carve-path" d="M 160 113 L 676 113"></path>
+                    <path id="pathLine2" class="carve-path" d="M 160 227 L 676 227"></path>
+                    <path id="pathTriTop" class="carve-path" d="M 8 8 L 241 170"></path>
+                    <path id="pathTriBottom" class="carve-path" d="M 8 332 L 241 170"></path>
+                  </svg>
+
+                  <div class="drag-node" id="dragNode"></div>
+                  <div class="shine-layer" id="shineLayer"></div>
+                </div>
+
+                <div class="palette" id="palette">
+                  <button class="color-btn color-black" onclick="selectColor('black', this)"></button>
+                  <button class="color-btn color-white" onclick="selectColor('white', this)"></button>
+                  <button class="color-btn color-green" onclick="selectColor('green', this)"></button>
+                  <button class="color-btn color-red" onclick="selectColor('red', this)"></button>
+                </div>
+
+                <div class="status-box" id="designStatus">
+                  ابدئي بسحب دائرة النحت على الخط الأول.
+                </div>
+
+                <div class="final-score" id="finalScoreBox"></div>
+              </div>
+            </div>
+
+            <div class="coloring-station" id="coloringWorkspace">
+              <div class="grid-wrap">
+                <div class="legend-box">
+                  <strong>مفتاح الألوان</strong>
+                  <div class="legend-items">
+                    <div class="legend-item">1 = أسود</div>
+                    <div class="legend-item">2 = أبيض</div>
+                    <div class="legend-item">3 = أخضر</div>
+                    <div class="legend-item">4 = أحمر</div>
+                  </div>
+                </div>
+
+                <div class="palette" id="coloringPalette">
+                  <button class="color-btn color-black" onclick="selectGridColor('1', this)"></button>
+                  <button class="color-btn color-white" onclick="selectGridColor('2', this)"></button>
+                  <button class="color-btn color-green" onclick="selectGridColor('3', this)"></button>
+                  <button class="color-btn color-red" onclick="selectGridColor('4', this)"></button>
+                </div>
+
+                <div class="status-box" id="gridStatus">
+                  اختاري لونًا ثم ابدئي تلوين المربعات الصحيحة.
+                </div>
+
+                <div class="pixel-board" id="pixelBoard"></div>
+                <div class="final-score" id="gridFinalBox"></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="errorPopup" class="popup-error">
+    <div class="popup-box">
+      <h3>تنبيه</h3>
+      <p id="popupMessage">يوجد خطأ.</p>
+      <button class="popup-btn" onclick="closePopup()">حسنًا</button>
+    </div>
+  </div>
+
+  <script>
+    const songs = [
+      { name: "على راسي الأردن", file: "song1.mp3" },
+      { name: "أردنية يا زين الهوية", file: "song2.mp3" },
+      { name: "هذا الأردن", file: "song4.mp3" }
+    ];
+
+    const bgMusic = document.getElementById("bgMusic");
+    const repeatSong = document.getElementById("repeatSong");
+    const songSelect = document.getElementById("songSelect");
+
+    let currentSongIndex = Number(localStorage.getItem("currentSongIndex") || 0);
+    let savedTime = Number(localStorage.getItem("musicTime") || 0);
+    let musicPaused = localStorage.getItem("musicPaused") === "true";
+
+    function toggleMusicPanel(){
+      document.getElementById("musicPanel").classList.toggle("show");
+    }
+
+    function loadMusicState(){
+      currentSongIndex = Number(localStorage.getItem("currentSongIndex") || 0);
+      savedTime = Number(localStorage.getItem("musicTime") || 0);
+      musicPaused = localStorage.getItem("musicPaused") === "true";
+
+      if(songSelect){
+        songSelect.value = currentSongIndex;
+      }
+
+      bgMusic.src = songs[currentSongIndex].file;
+      bgMusic.volume = 0.08;
+
+      bgMusic.addEventListener("loadedmetadata", () => {
+        if(savedTime > 0 && savedTime < bgMusic.duration){
+          bgMusic.currentTime = savedTime;
+        }
+        if(!musicPaused){
+          bgMusic.play().catch(() => {});
+        }
+      }, { once:true });
+    }
+
+    function saveMusicState(){
+      localStorage.setItem("currentSongIndex", currentSongIndex);
+      localStorage.setItem("musicTime", bgMusic.currentTime || 0);
+      localStorage.setItem("musicPaused", bgMusic.paused ? "true" : "false");
+    }
+
+    function changeSong(){
+      currentSongIndex = Number(songSelect.value);
+      localStorage.setItem("currentSongIndex", currentSongIndex);
+      localStorage.setItem("musicTime", 0);
+      localStorage.setItem("musicPaused", "false");
+
+      bgMusic.src = songs[currentSongIndex].file;
+      bgMusic.currentTime = 0;
+      bgMusic.volume = 0.08;
+      bgMusic.play().catch(() => {});
+    }
+
+    function toggleMusic(){
+      if(bgMusic.paused){
+        bgMusic.play().catch(() => {});
+        localStorage.setItem("musicPaused", "false");
+      } else {
+        bgMusic.pause();
+        localStorage.setItem("musicPaused", "true");
+      }
+    }
+
+    bgMusic.addEventListener("timeupdate", () => {
+      localStorage.setItem("musicTime", bgMusic.currentTime || 0);
+    });
+
+    bgMusic.addEventListener("ended", () => {
+      if(repeatSong.checked){
+        localStorage.setItem("musicTime", 0);
+        bgMusic.currentTime = 0;
+        bgMusic.play().catch(() => {});
+      } else {
+        currentSongIndex++;
+        if(currentSongIndex >= songs.length) currentSongIndex = 0;
+        localStorage.setItem("currentSongIndex", currentSongIndex);
+        localStorage.setItem("musicTime", 0);
+        localStorage.setItem("musicPaused", "false");
+
+        if(songSelect){
+          songSelect.value = currentSongIndex;
+        }
+
+        bgMusic.src = songs[currentSongIndex].file;
+        bgMusic.currentTime = 0;
+        bgMusic.play().catch(() => {});
+      }
+    });
+
+    window.addEventListener("beforeunload", saveMusicState);
+    loadMusicState();
+
+    setTimeout(() => {
+      document.getElementById("cinemaScreen").classList.remove("active");
+      document.getElementById("gameScreen").classList.add("active");
+    }, 5000);
+
+    function showPopup(message){
+      document.getElementById("popupMessage").textContent = message;
+      document.getElementById("errorPopup").classList.add("show");
+    }
+
+    function closePopup(){
+      document.getElementById("errorPopup").classList.remove("show");
+    }
+
+    let currentMode = "";
+    let clayPhase = 1;
+
+    function resetClayState(){
+      spreadProgress = 0;
+      isSpreading = false;
+      clayPhase = 1;
+      actionMode = "paint";
+      selectedColor = "";
+      shineApplied = false;
+      currentCarveIndex = 0;
+      carveReady = false;
+      draggingNode = false;
+      currentPathProgress = 0;
+
+      paintedZones.black = false;
+      paintedZones.white = false;
+      paintedZones.green = false;
+      paintedZones.red = false;
+
+      document.getElementById("finalScoreBox").style.display = "none";
+      document.getElementById("finalScoreBox").innerHTML = "";
+      document.getElementById("phase2SideTools").style.display = "none";
+      document.getElementById("dragNode").style.display = "none";
+      document.getElementById("shineLayer").classList.remove("show");
+
+      document.querySelectorAll("#palette .color-btn").forEach(btn => btn.classList.remove("active"));
+      document.getElementById("paintToolBtn").classList.add("active");
+      document.getElementById("shineToolBtn").classList.remove("active");
+
+      document.getElementById("pathLine1").classList.remove("done");
+      document.getElementById("pathLine2").classList.remove("done");
+      document.getElementById("pathTriTop").classList.remove("done");
+      document.getElementById("pathTriBottom").classList.remove("done");
+
+      document.querySelector(".zone-black").style.background = "#8b5e3c";
+      document.querySelector(".zone-white").style.background = "#8b5e3c";
+      document.querySelector(".zone-green").style.background = "#8b5e3c";
+      document.querySelector(".zone-red").style.background = "#8b5e3c";
+
+      document.getElementById("plaque").style.boxShadow =
+        "inset 0 10px 20px rgba(255,255,255,.08), inset 0 -10px 20px rgba(0,0,0,.12)";
+
+      updateClayShape();
+    }
+
+    function startClayMode(){
+      currentMode = "clay";
+      resetClayState();
+
+      document.getElementById("selectionScreenInner").style.display = "none";
+      document.getElementById("phase1Workspace").style.display = "block";
+      document.getElementById("phase2Workspace").style.display = "none";
+      document.getElementById("coloringWorkspace").style.display = "none";
+
+      document.getElementById("selectionSide").style.display = "none";
+      document.getElementById("claySide").style.display = "block";
+      document.getElementById("coloringSide").style.display = "none";
+
+      document.getElementById("mainActionBtn").style.display = "inline-block";
+      document.getElementById("mainActionBtn").textContent = "إنهاء المرحلة الأولى";
+
+      document.getElementById("stepBadge").textContent = "المرحلة 1";
+      document.getElementById("sideTitle").textContent = "فرد الصلصال";
+      document.getElementById("sideDesc").textContent = "مرري الماوس أو إصبعك فوق الصلصال حتى يصبح مفرودًا.";
+      document.getElementById("boardSubtext").textContent = "ابدئي بفرد الصلصال.";
+      document.getElementById("clayNote").textContent = "ابدئي بفرد الصلصال.";
+    }
+
+    function startColoringMode(){
+      currentMode = "coloring";
+
+      document.getElementById("selectionScreenInner").style.display = "none";
+      document.getElementById("phase1Workspace").style.display = "none";
+      document.getElementById("phase2Workspace").style.display = "none";
+      document.getElementById("coloringWorkspace").style.display = "block";
+
+      document.getElementById("selectionSide").style.display = "none";
+      document.getElementById("claySide").style.display = "none";
+      document.getElementById("coloringSide").style.display = "block";
+
+      document.getElementById("mainActionBtn").style.display = "inline-block";
+      document.getElementById("mainActionBtn").textContent = "إنهاء التلوين";
+
+      document.getElementById("stepBadge").textContent = "تلوين العلم";
+      document.getElementById("sideTitle").textContent = "تلوين العلم";
+      document.getElementById("sideDesc").textContent = "اختاري اللون المناسب ثم لوّني المربعات حسب الأرقام.";
+      document.getElementById("boardSubtext").textContent = "لوّني العلم باستخدام الأرقام والألوان.";
+    }
+
+    let spreadProgress = 0;
+    let isSpreading = false;
+
+    const clayBoard = document.getElementById("clayBoard");
+    const clayMass = document.getElementById("clayMass");
+    const clayProgressBar = document.getElementById("clayProgressBar");
+    const spreadText = document.getElementById("spreadText");
+
+    function updateClayShape(){
+      clayMass.className = "clay-mass";
+
+      if(spreadProgress < 30){
+        clayMass.classList.add("clay-stage-0");
+      } else if(spreadProgress < 60){
+        clayMass.classList.add("clay-stage-1");
+      } else if(spreadProgress < 90){
+        clayMass.classList.add("clay-stage-2");
+      } else {
+        clayMass.classList.add("clay-stage-3");
+      }
+
+      clayProgressBar.style.width = `${spreadProgress}%`;
+      spreadText.textContent = `تقدّم الفرد: ${spreadProgress}%`;
+    }
+
+    function addSpread(){
+      if(currentMode !== "clay" || clayPhase !== 1) return;
+      spreadProgress += 2;
+      if(spreadProgress > 100) spreadProgress = 100;
+      updateClayShape();
+
+      if(spreadProgress >= 100){
+        document.getElementById("clayNote").textContent = "أصبح الصلصال جاهزًا. اضغطي إنهاء المرحلة الأولى.";
+      }
+    }
+
+    clayBoard.addEventListener("mousedown", () => { isSpreading = true; });
+    clayBoard.addEventListener("mousemove", () => {
+      if(isSpreading) addSpread();
+    });
+    window.addEventListener("mouseup", () => { isSpreading = false; });
+
+    clayBoard.addEventListener("touchstart", () => { isSpreading = true; }, { passive:true });
+    clayBoard.addEventListener("touchmove", () => {
+      if(isSpreading) addSpread();
+    }, { passive:true });
+    window.addEventListener("touchend", () => { isSpreading = false; }, { passive:true });
+
+    updateClayShape();
+
+    let actionMode = "paint";
+    let selectedColor = "";
+    let shineApplied = false;
+
+    const paintedZones = {
+      black: false,
+      white: false,
+      green: false,
+      red: false
+    };
+
+    const carveLines = [
+      { id:"pathLine1" },
+      { id:"pathLine2" },
+      { id:"pathTriTop" },
+      { id:"pathTriBottom" }
+    ];
+
+    let currentCarveIndex = 0;
+    let carveReady = false;
+    let draggingNode = false;
+    let currentPathProgress = 0;
+
+    const dragNode = document.getElementById("dragNode");
+    const plaque = document.getElementById("plaque");
+
+    function setNodePosition(x, y){
+      dragNode.style.left = (x - 15) + "px";
+      dragNode.style.top = (y - 15) + "px";
+    }
+
+    function getCurrentPath(){
+      const line = carveLines[currentCarveIndex];
+      return line ? document.getElementById(line.id) : null;
+    }
+
+    function beginCarveStage(){
+      const path = getCurrentPath();
+
+      if(!path){
+        carveReady = true;
+        dragNode.style.display = "none";
+        document.getElementById("designStatus").textContent = "اكتمل النحت. يمكنك الآن التلوين.";
+        document.getElementById("clayNote").textContent = "اكتمل النحت. ابدئي بالتلوين.";
+        document.getElementById("phase2SideTools").style.display = "grid";
+        setActionMode("paint");
+        return;
+      }
+
+      currentPathProgress = 0;
+      const startPoint = path.getPointAtLength(0);
+      dragNode.style.display = "block";
+      setNodePosition(startPoint.x, startPoint.y);
+
+      document.getElementById("designStatus").textContent = `اسحبي الدائرة على المسار رقم ${currentCarveIndex + 1}`;
+      document.getElementById("clayNote").textContent = `اسحبي الدائرة البيضاء على المسار ${currentCarveIndex + 1}`;
+    }
+
+    function pointerToPlaque(clientX, clientY){
+      const rect = plaque.getBoundingClientRect();
+      return {
+        x: clientX - rect.left,
+        y: clientY - rect.top
+      };
+    }
+
+    function createChip(x, y){
+      const chip = document.createElement("div");
+      chip.className = "chip";
+      chip.style.left = x + "px";
+      chip.style.top = y + "px";
+      chip.style.setProperty("--dx", `${(Math.random() * 20 - 10).toFixed(0)}px`);
+      chip.style.setProperty("--dy", `${(Math.random() * 18 + 8).toFixed(0)}px`);
+      plaque.appendChild(chip);
+      setTimeout(() => chip.remove(), 700);
+    }
+
+    function getNearestProgressOnPath(path, x, y){
+      const total = path.getTotalLength();
+      let bestDist = Infinity;
+      let bestT = 0;
+
+      for(let i = 0; i <= 140; i++){
+        const ratio = i / 140;
+        const pt = path.getPointAtLength(total * ratio);
+        const d = Math.hypot(pt.x - x, pt.y - y);
+        if(d < bestDist){
+          bestDist = d;
+          bestT = ratio;
+        }
+      }
+
+      return bestT;
+    }
+
+    dragNode.addEventListener("mousedown", () => {
+      if(carveReady) return;
+      draggingNode = true;
+    });
+
+    dragNode.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      if(carveReady) return;
+      draggingNode = true;
+    }, { passive:false });
+
+    window.addEventListener("mouseup", () => {
+      draggingNode = false;
+    });
+
+    window.addEventListener("touchend", () => {
+      draggingNode = false;
+    }, { passive:true });
+
+    function handleDragMove(clientX, clientY){
+      if(!draggingNode || carveReady) return;
+
+      const path = getCurrentPath();
+      if(!path) return;
+
+      const pos = pointerToPlaque(clientX, clientY);
+      const nearest = getNearestProgressOnPath(path, pos.x, pos.y);
+
+      let allowed = nearest;
+      if(allowed > currentPathProgress + 0.14){
+        allowed = currentPathProgress + 0.14;
+      }
+      if(allowed < currentPathProgress - 0.06){
+        allowed = currentPathProgress - 0.06;
+      }
+
+      allowed = Math.max(0, Math.min(1, allowed));
+      currentPathProgress = Math.max(currentPathProgress, allowed);
+
+      const total = path.getTotalLength();
+      const point = path.getPointAtLength(total * currentPathProgress);
+
+      setNodePosition(point.x, point.y);
+      createChip(point.x, point.y);
+
+      if(currentPathProgress >= 0.97){
+        path.classList.add("done");
+        dragNode.style.display = "none";
+        draggingNode = false;
+        currentCarveIndex++;
+        setTimeout(beginCarveStage, 220);
+      }
+    }
+
+    window.addEventListener("mousemove", (e) => {
+      handleDragMove(e.clientX, e.clientY);
+    });
+
+    window.addEventListener("touchmove", (e) => {
+      const t = e.touches[0];
+      if(!t) return;
+      handleDragMove(t.clientX, t.clientY);
+    }, { passive:true });
+
+    function setActionMode(mode){
+      if(currentMode !== "clay" || clayPhase !== 2) return;
+
+      actionMode = mode;
+
+      document.getElementById("paintToolBtn").classList.remove("active");
+      document.getElementById("shineToolBtn").classList.remove("active");
+
+      if(mode === "paint"){
+        document.getElementById("paintToolBtn").classList.add("active");
+        document.getElementById("designStatus").textContent = "اختاري لونًا ثم اضغطي على الجزء المناسب.";
+      }
+
+      if(mode === "shine"){
+        document.getElementById("shineToolBtn").classList.add("active");
+        document.getElementById("designStatus").textContent = "اضغطي على اللوحة أو على أي جزء من العلم لإضافة اللمعة النهائية.";
+      }
+    }
+
+    function selectColor(color, el){
+      if(currentMode !== "clay" || clayPhase !== 2) return;
+
+      if(!carveReady){
+        showPopup("كمّلي النحت أولًا.");
+        return;
+      }
+
+      if(actionMode !== "paint"){
+        showPopup("اختاري أداة التلوين أولًا.");
+        return;
+      }
+
+      selectedColor = color;
+      document.querySelectorAll("#palette .color-btn").forEach(btn => btn.classList.remove("active"));
+      el.classList.add("active");
+    }
+
+    function allPainted(){
+      return paintedZones.black && paintedZones.white && paintedZones.green && paintedZones.red;
+    }
+
+    function applyShine(){
+      if(currentMode !== "clay" || clayPhase !== 2) return;
+
+      if(actionMode !== "shine"){
+        showPopup("اختاري أداة اللمعة أولًا.");
+        return;
+      }
+
+      if(!allPainted()){
+        showPopup("كمّلي تلوين الأسود والأبيض والأخضر والأحمر أولًا.");
+        return;
+      }
+
+      shineApplied = true;
+
+      const shine = document.getElementById("shineLayer");
+      shine.classList.remove("show");
+      void shine.offsetWidth;
+      shine.classList.add("show");
+
+      document.getElementById("plaque").style.boxShadow =
+        "inset 0 10px 20px rgba(255,255,255,.16), inset 0 -10px 20px rgba(0,0,0,.14), 0 0 18px rgba(255,255,255,.18)";
+
+      document.getElementById("designStatus").textContent = "تمت إضافة اللمعة النهائية. الآن أنهي المهمة.";
+      document.getElementById("clayNote").textContent = "أضيفت اللمعة. اضغطي إنهاء المهمة.";
+    }
+
+    document.querySelectorAll(".flag-zone").forEach(zone => {
+      zone.addEventListener("click", () => {
+        if(currentMode !== "clay" || clayPhase !== 2) return;
+
+        if(actionMode === "shine"){
+          applyShine();
+          return;
+        }
+
+        if(!carveReady){
+          showPopup("كمّلي النحت أولًا.");
+          return;
+        }
+
+        if(actionMode !== "paint"){
+          showPopup("اختاري أداة التلوين أولًا.");
+          return;
+        }
+
+        if(!selectedColor){
+          showPopup("اختاري لونًا أولًا.");
+          return;
+        }
+
+        const zoneName = zone.dataset.zone;
+        const expected = {
+          black: "black",
+          white: "white",
+          green: "green",
+          red: "red"
+        };
+
+        if(selectedColor !== expected[zoneName]){
+          showPopup("هذا اللون لا يناسب هذا الجزء.");
+          return;
+        }
+
+        const colors = {
+          black: "#111111",
+          white: "#ffffff",
+          green: "#007a3d",
+          red: "#ce1126"
+        };
+
+        zone.style.background = colors[selectedColor];
+        paintedZones[zoneName] = true;
+
+        if(allPainted()){
+          document.getElementById("designStatus").textContent = "اكتمل التلوين. اختاري طبقة اللمعة.";
+          document.getElementById("clayNote").textContent = "اكتمل التلوين. اختاري اللمعة ثم اضغطي على اللوحة.";
+        } else {
+          document.getElementById("designStatus").textContent = "تابعي تلوين بقية الأجزاء.";
+        }
+      });
+    });
+
+    document.getElementById("plaque").addEventListener("click", () => {
+      if(currentMode === "clay" && clayPhase === 2 && actionMode === "shine"){
+        applyShine();
+      }
+    });
+
+    function finishClayGame(){
+      let score = 0;
+      if(spreadProgress >= 100) score += 2;
+      if(carveReady) score += 2;
+      if(allPainted()) score += 3;
+      if(shineApplied) score += 1;
+
+      let resultText = "";
+      if(score >= 8){
+        resultText = "عمل فني متقن";
+      } else if(score >= 6){
+        resultText = "جميل ومتوازن";
+      } else {
+        resultText = "يحتاج بعض التحسين";
+      }
+
+      const finalBox = document.getElementById("finalScoreBox");
+      finalBox.style.display = "block";
+      finalBox.innerHTML = `
+        النتيجة النهائية في الصلصال: ${score} من 8<br>
+        التقييم: ${resultText}
+      `;
+
+      localStorage.setItem("designMode", "clay");
+      localStorage.setItem("designScore", score);
+      localStorage.setItem("designResult", resultText);
+    }
+
+    let selectedGridColor = "";
+    let gridCorrectCount = 0;
+    let gridTotalFillable = 0;
+
+    function createFlagGrid(){
+      const board = document.getElementById("pixelBoard");
+      board.innerHTML = "";
+
+      const rows = 12;
+      const cols = 20;
+      const cells = [];
+
+      for(let r = 0; r < rows; r++){
+        for(let c = 0; c < cols; c++){
+          let required = "";
+
+          /* هنا الاتجاه صار مضبوط: المثلث والنجمة يسار، والعلم كامل */
+          if(c <= 7 && Math.abs(r - 5.5) <= (8 - c) * 0.82){
+            required = "4";
+          } else if(r < 4){
+            required = "1";
+          } else if(r < 8){
+            required = "2";
+          } else {
+            required = "3";
+          }
+
+          const starCells = [
+            [5,2],[4,2],[6,2],[5,1],[5,3],
+            [4,1],[4,3],[6,1],[6,3]
+          ];
+
+          if(starCells.some(([sr, sc]) => sr === r && sc === c)){
+            required = "2";
+          }
+
+          cells.push({ required });
+        }
+      }
+
+      gridTotalFillable = cells.length;
+      gridCorrectCount = 0;
+
+      cells.forEach((cell) => {
+        const div = document.createElement("div");
+        div.className = "pixel";
+        div.textContent = cell.required;
+        div.dataset.required = cell.required;
+
+        div.addEventListener("click", () => {
+          if(currentMode !== "coloring") return;
+
+          if(!selectedGridColor){
+            showPopup("اختاري لونًا أولًا.");
+            return;
+          }
+
+          if(div.classList.contains("done")) return;
+
+          if(selectedGridColor !== div.dataset.required){
+            showPopup("هذا اللون لا يناسب هذا المربع.");
+            return;
+          }
+
+          const colorMap = {
+            "1":"#111111",
+            "2":"#ffffff",
+            "3":"#007a3d",
+            "4":"#ce1126"
+          };
+
+          div.style.background = colorMap[selectedGridColor];
+          div.classList.add("done");
+          gridCorrectCount++;
+
+          document.getElementById("gridStatus").textContent = `التقدم: ${gridCorrectCount} / ${gridTotalFillable}`;
+
+          if(gridCorrectCount === gridTotalFillable){
+            const finalBox = document.getElementById("gridFinalBox");
+            finalBox.style.display = "block";
+            finalBox.innerHTML = `
+              اكتمل تلوين العلم بنجاح<br>
+              التقييم: عمل مرتب ومتقن
+            `;
+
+            localStorage.setItem("designMode", "coloring");
+            localStorage.setItem("designScore", 8);
+            localStorage.setItem("designResult", "عمل مرتب ومتقن");
+          }
+        });
+
+        board.appendChild(div);
+      });
+    }
+
+    createFlagGrid();
+
+    function selectGridColor(num, el){
+      if(currentMode !== "coloring") return;
+      selectedGridColor = num;
+      document.querySelectorAll("#coloringPalette .color-btn").forEach(btn => btn.classList.remove("active"));
+      el.classList.add("active");
+    }
+
+    function finishColoringGame(){
+      if(gridCorrectCount < gridTotalFillable){
+        showPopup("كمّلي تلوين جميع المربعات أولًا.");
+        return;
+      }
+
+      const finalBox = document.getElementById("gridFinalBox");
+      finalBox.style.display = "block";
+      finalBox.innerHTML = `
+        اكتمل النشاط بنجاح<br>
+        التقييم: عمل مرتب ومتقن
+      `;
+
+      localStorage.setItem("designMode", "coloring");
+      localStorage.setItem("designScore", 8);
+      localStorage.setItem("designResult", "عمل مرتب ومتقن");
+    }
+
+    function handleMainAction(){
+      if(currentMode === ""){
+        showPopup("اختاري النشاط أولًا.");
+        return;
+      }
+
+      if(currentMode === "clay"){
+        if(clayPhase === 1){
+          if(spreadProgress < 100){
+            showPopup("كمّلي فرد الصلصال أولًا.");
+            return;
+          }
+
+          clayPhase = 2;
+          document.getElementById("phase1Workspace").style.display = "none";
+          document.getElementById("phase2Workspace").style.display = "block";
+
+          document.getElementById("stepBadge").textContent = "المرحلة 2";
+          document.getElementById("sideTitle").textContent = "النحت والتلوين";
+          document.getElementById("sideDesc").textContent = "اسحبي دائرة النحت على الخطوط الأربعة، ثم لوّني العمل وأضيفي اللمعة.";
+          document.getElementById("boardSubtext").textContent = "ابدئي بسحب دائرة النحت على الخط الأول.";
+          document.getElementById("mainActionBtn").textContent = "إنهاء المهمة";
+          document.getElementById("clayNote").textContent = "ابدئي بالنحت.";
+          beginCarveStage();
+          return;
+        }
+
+        if(clayPhase === 2){
+          if(!carveReady){
+            showPopup("كمّلي النحت أولًا.");
+            return;
+          }
+
+          if(!allPainted()){
+            showPopup("كمّلي التلوين أولًا.");
+            return;
+          }
+
+          if(!shineApplied){
+            showPopup("أضيفي اللمعة أولًا.");
+            return;
+          }
+
+          finishClayGame();
+        }
+      }
+
+      if(currentMode === "coloring"){
+        finishColoringGame();
+      }
+    }
+
+    function goBackToMajor(){
+      saveMusicState();
+      window.location.href = "major.html";
+    }
+
+    function skipToEnd(){
+      saveMusicState();
+      window.location.href = "end.html";
+    }
+  </script>
+</body>
+</html>

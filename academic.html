@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لمسة وطن</title>
+  <style>
+    *{
+      box-sizing:border-box;
+    }
+
+    body{
+      margin:0;
+      font-family:Arial, sans-serif;
+      background:#111;
+      color:white;
+      overflow:hidden;
+    }
+
+    .screen{
+      display:none;
+      width:100%;
+      height:100vh;
+    }
+
+    .screen.active{
+      display:block;
+    }
+
+    /* =========================
+       الموسيقى
+    ========================= */
+    .music-toggle{
+      position:fixed;
+      top:14px;
+      left:14px;
+      z-index:9999;
+      width:52px;
+      height:52px;
+      border:none;
+      border-radius:14px;
+      background:#ce1126;
+      color:white;
+      font-size:22px;
+      cursor:pointer;
+      box-shadow:0 6px 20px rgba(0,0,0,.25);
+    }
+
+    .music-panel{
+      position:fixed;
+      top:76px;
+      left:14px;
+      z-index:9999;
+      width:250px;
+      background:#202020;
+      border-radius:16px;
+      padding:14px;
+      display:none;
+      text-align:right;
+      box-shadow:0 10px 28px rgba(0,0,0,.35);
+    }
+
+    .music-panel.show{
+      display:block;
+    }
+
+    .music-panel h3{
+      margin:0 0 10px;
+      font-size:17px;
+    }
+
+    .music-panel label{
+      display:block;
+      margin:10px 0 6px;
+      font-size:14px;
+    }
+
+    .music-panel select{
+      margin:0;
+      width:100%;
+      padding:12px;
+      border:none;
+      border-radius:10px;
+      font-size:15px;
+    }
+
+    .music-panel .small-btn{
+      width:100%;
+      margin-top:10px;
+      padding:10px;
+      border:none;
+      border-radius:10px;
+      background:#ce1126;
+      color:white;
+      cursor:pointer;
+      font-size:14px;
+    }
+
+    .inline-check{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      margin-top:10px;
+      font-size:14px;
+      justify-content:flex-start;
+    }
+
+    /* =========================
+       السينما
+    ========================= */
+    .cinema-wrap{
+      position:relative;
+      width:100%;
+      height:100vh;
+      overflow:hidden;
+      background:#000;
+    }
+
+    .lab-image{
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      object-position:center center;
+      animation: softClassroomPan 6s ease-in-out forwards;
+      filter:brightness(0.95);
+      transform:scale(1.04);
+    }
+
+    .cinema-overlay{
+      position:absolute;
+      inset:0;
+      background:linear-gradient(180deg, rgba(0,0,0,0.18), rgba(0,0,0,0.38));
+    }
+
+    .cinema-text{
+      position:absolute;
+      top:10%;
+      right:50%;
+      transform:translateX(50%);
+      width:min(860px, 90%);
+      text-align:center;
+      background:rgba(0,0,0,.35);
+      padding:18px;
+      border-radius:18px;
+      backdrop-filter:blur(5px);
+    }
+
+    .cinema-text h1{
+      margin:0 0 10px;
+      font-size:clamp(28px,4vw,42px);
+    }
+
+    .cinema-text p{
+      margin:0;
+      font-size:clamp(16px,2vw,22px);
+      color:#f4f4f4;
+      line-height:1.8;
+    }
+
+    .player-hint{
+      position:absolute;
+      bottom:16%;
+      right:50%;
+      transform:translateX(50%);
+      background:rgba(206,17,38,.92);
+      color:white;
+      padding:10px 16px;
+      border-radius:14px;
+      font-size:15px;
+      font-weight:bold;
+      box-shadow:0 8px 18px rgba(0,0,0,.25);
+      animation:pulse 1.6s infinite;
+    }
+
+    @keyframes softClassroomPan{
+      0%{
+        transform:scale(1.04) translateX(2%);
+      }
+      100%{
+        transform:scale(1.04) translateX(-2%);
+      }
+    }
+
+    @keyframes pulse{
+      0%,100%{ transform:translateX(50%) scale(1); }
+      50%{ transform:translateX(50%) scale(1.04); }
+    }
+
+    /* =========================
+       صفحة الامتحان
+    ========================= */
+    .exam-page{
+      width:100%;
+      height:100vh;
+      padding:86px 14px 20px;
+      overflow:auto;
+      background:linear-gradient(180deg, #1a1a1a 0%, #0f0f0f 100%);
+    }
+
+    .desk-wrap{
+      max-width:1100px;
+      margin:auto;
+      background:linear-gradient(135deg, #6f4b2d, #8c6239, #7a5230);
+      border-radius:28px;
+      padding:24px;
+      box-shadow:0 14px 40px rgba(0,0,0,.35);
+    }
+
+    .desk-title{
+      text-align:center;
+      margin-bottom:18px;
+      font-size:18px;
+      color:#fff2d9;
+      font-weight:bold;
+    }
+
+    .paper{
+      background:#fffef8;
+      color:#111;
+      border-radius:18px;
+      padding:28px 24px;
+      min-height:620px;
+      box-shadow:
+        0 10px 30px rgba(0,0,0,.20),
+        inset 0 0 0 1px rgba(0,0,0,.06);
+      position:relative;
+      overflow:hidden;
+    }
+
+    .paper::before{
+      content:"";
+      position:absolute;
+      top:0;
+      bottom:0;
+      right:58px;
+      width:2px;
+      background:#e8b4b4;
+      opacity:.8;
+    }
+
+    .paper::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0,
+          transparent 35px,
+          rgba(100,140,255,.12) 36px
+        );
+      pointer-events:none;
+    }
+
+    .paper-content{
+      position:relative;
+      z-index:2;
+    }
+
+    .paper-header{
+      text-align:center;
+      padding-bottom:18px;
+      margin-bottom:18px;
+      border-bottom:2px dashed #d6d6d6;
+    }
+
+    .paper-header h1{
+      margin:0 0 8px;
+      font-size:34px;
+      color:#111;
+    }
+
+    .paper-header p{
+      margin:6px 0;
+      font-size:17px;
+      color:#333;
+    }
+
+    .student-line{
+      display:flex;
+      flex-wrap:wrap;
+      gap:14px;
+      justify-content:center;
+      margin-top:12px;
+      font-size:16px;
+      font-weight:bold;
+      color:#444;
+    }
+
+    .top-meta{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-bottom:16px;
+    }
+
+    .instructions{
+      background:#fff4e8;
+      border:1px solid #efcfaa;
+      border-radius:14px;
+      padding:14px;
+      line-height:1.9;
+      font-size:16px;
+      flex:1;
+      min-width:260px;
+    }
+
+    .timer-box{
+      min-width:170px;
+      background:#fff3f5;
+      border:1px solid #f0bcc4;
+      color:#8d1021;
+      border-radius:14px;
+      padding:14px;
+      text-align:center;
+      font-weight:bold;
+      font-size:18px;
+    }
+
+    .timer-box small{
+      display:block;
+      font-size:13px;
+      margin-bottom:6px;
+      color:#7a4950;
+      font-weight:normal;
+    }
+
+    .question-card{
+      background:rgba(255,255,255,.88);
+      border:1px solid #e5e5e5;
+      border-radius:16px;
+      padding:16px;
+      margin-bottom:16px;
+      box-shadow:0 4px 10px rgba(0,0,0,.04);
+    }
+
+    .question-title{
+      font-size:20px;
+      font-weight:bold;
+      margin-bottom:14px;
+      line-height:1.9;
+      color:#111;
+    }
+
+    .options{
+      display:grid;
+      gap:10px;
+    }
+
+    .option-label{
+      display:block;
+      background:#f8fbff;
+      border:1px solid #d9e5ef;
+      border-radius:12px;
+      padding:12px 14px;
+      cursor:pointer;
+      transition:.2s;
+      line-height:1.8;
+      font-size:16px;
+    }
+
+    .option-label:hover{
+      background:#eef6ff;
+      border-color:#bfd5ea;
+    }
+
+    .option-label input{
+      margin-left:8px;
+      transform:scale(1.15);
+      accent-color:#ce1126;
+    }
+
+    .exam-actions{
+      margin-top:20px;
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      justify-content:center;
+    }
+
+    .main-btn{
+      padding:12px 18px;
+      border:none;
+      border-radius:12px;
+      background:#ce1126;
+      color:white;
+      font-size:15px;
+      cursor:pointer;
+    }
+
+    .sec-btn{
+      background:#444;
+    }
+
+    .result-box{
+      margin-top:24px;
+      background:#ffffff;
+      border:2px solid #d9e4ef;
+      border-radius:18px;
+      padding:18px;
+      display:none;
+      line-height:2;
+    }
+
+    .result-box h3{
+      margin-top:0;
+      margin-bottom:12px;
+      font-size:28px;
+      color:#111;
+      text-align:center;
+    }
+
+    .result-summary{
+      font-size:18px;
+      font-weight:bold;
+      color:#222;
+      margin-bottom:14px;
+      text-align:center;
+    }
+
+    .mistake-card{
+      background:#fff6f6;
+      border:1px solid #efc4c4;
+      border-radius:14px;
+      padding:14px;
+      margin-top:12px;
+    }
+
+    .mistake-card h4{
+      margin:0 0 8px;
+      color:#a11b1b;
+      font-size:18px;
+    }
+
+    .mistake-card p{
+      margin:6px 0;
+      color:#333;
+      line-height:1.9;
+      font-size:16px;
+    }
+
+    .correct-card{
+      background:#f3fff6;
+      border:1px solid #bfe3c6;
+      border-radius:14px;
+      padding:14px;
+      margin-top:12px;
+    }
+
+    .correct-card h4{
+      margin:0 0 8px;
+      color:#0c7a2c;
+      font-size:18px;
+    }
+
+    .correct-card p{
+      margin:6px 0;
+      color:#333;
+      line-height:1.9;
+      font-size:16px;
+    }
+
+    /* تنبيه */
+    .popup-error{
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,.6);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index:20000;
+      padding:20px;
+    }
+
+    .popup-error.show{
+      display:flex;
+    }
+
+    .popup-box{
+      background:#fff;
+      color:#111;
+      width:min(420px, 100%);
+      border-radius:18px;
+      padding:22px;
+      text-align:center;
+      box-shadow:0 12px 34px rgba(0,0,0,.35);
+    }
+
+    .popup-box h3{
+      margin-top:0;
+      margin-bottom:10px;
+      font-size:24px;
+      color:#ce1126;
+    }
+
+    .popup-box p{
+      margin:0 0 18px;
+      font-size:17px;
+      line-height:1.8;
+    }
+
+    .popup-btn{
+      padding:11px 20px;
+      border:none;
+      border-radius:12px;
+      background:#ce1126;
+      color:white;
+      font-size:16px;
+      cursor:pointer;
+    }
+
+    @media (max-width:768px){
+      .paper{
+        padding:22px 14px;
+      }
+
+      .paper::before{
+        right:36px;
+      }
+
+      .paper-header h1{
+        font-size:28px;
+      }
+
+      .question-title{
+        font-size:18px;
+      }
+
+      .option-label{
+        font-size:15px;
+      }
+
+      .top-meta{
+        flex-direction:column;
+      }
+
+      .timer-box{
+        width:100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <audio id="bgMusic"></audio>
+
+  <button class="music-toggle" onclick="toggleMusicPanel()">☰</button>
+
+  <div id="musicPanel" class="music-panel">
+    <h3>إعدادات الموسيقى</h3>
+
+    <label for="songSelect">اختيار الأغنية</label>
+    <select id="songSelect" onchange="changeSong()">
+      <option value="0">على راسي الأردن</option>
+      <option value="1">أردنية يا زين الهوية</option>
+      <option value="2">هذا الأردن</option>
+    </select>
+
+    <button class="small-btn" onclick="toggleMusic()">تشغيل / إيقاف</button>
+
+    <label class="inline-check">
+      <input type="checkbox" id="repeatSong" />
+      تكرار نفس الأغنية
+    </label>
+  </div>
+
+  <!-- شاشة السينما -->
+  <section id="cinemaScreen" class="screen active">
+    <div class="cinema-wrap">
+      <img src="academic.png" class="lab-image" alt="الصف الأكاديمي">
+      <div class="cinema-overlay"></div>
+
+      <div class="cinema-text">
+        <h1>الصف الأكاديمي</h1>
+        <p>الآن ستجيبين عن ورقة قصيرة خاصة بالهوية الوطنية والانتماء والمسؤولية.</p>
+      </div>
+
+      <div class="player-hint">
+        تم تجهيز ورقة الامتحان...
+      </div>
+    </div>
+  </section>
+
+  <!-- شاشة الامتحان -->
+  <section id="examScreen" class="screen">
+    <div class="exam-page">
+      <div class="desk-wrap">
+        <div class="desk-title">ورقة اختبار قصيرة داخل الصف الأكاديمي</div>
+
+        <div class="paper">
+          <div class="paper-content">
+            <div class="paper-header">
+              <h1>ورقة الامتحان</h1>
+              <p>فعالية خاصة بيوم العلم الأردني</p>
+              <div class="student-line">
+                <span id="studentNameLine">الاسم: —</span>
+                <span id="studentGradeLine">الصف: —</span>
+                <span id="studentMajorLine">التخصص: —</span>
+              </div>
+            </div>
+
+            <div class="top-meta">
+              <div class="instructions">
+                أجيبي عن الأسئلة التالية باختيار الإجابة الأنسب.  
+                عدد الأسئلة: 5 أسئلة، وجميعها تظهر في نفس الورقة.  
+                الزمن المقترح: 4 دقائق.
+              </div>
+
+              <div class="timer-box">
+                <small>الوقت المتبقي</small>
+                <div id="timerText">04:00</div>
+              </div>
+            </div>
+
+            <form id="examForm"></form>
+
+            <div class="exam-actions">
+              <button class="main-btn" type="button" onclick="submitExam()">تسليم الورقة</button>
+              <button class="main-btn sec-btn" type="button" onclick="goBackToMajor()">رجوع للمسارات</button>
+              <button class="main-btn sec-btn" type="button" onclick="skipToEnd()">الذهاب للنهاية</button>
+            </div>
+
+            <div id="resultBox" class="result-box"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="errorPopup" class="popup-error">
+    <div class="popup-box">
+      <h3>تنبيه</h3>
+      <p id="popupMessage">يوجد خطأ.</p>
+      <button class="popup-btn" onclick="closePopup()">حسنًا</button>
+    </div>
+  </div>
+
+  <script>
+    /* =========================
+       الموسيقى
+    ========================= */
+    const songs = [
+      { name: "على راسي الأردن", file: "song1.mp3" },
+      { name: "أردنية يا زين الهوية", file: "song2.mp3" },
+      { name: "هذا الأردن", file: "song4.mp3" }
+    ];
+
+    const bgMusic = document.getElementById("bgMusic");
+    const repeatSong = document.getElementById("repeatSong");
+    const songSelect = document.getElementById("songSelect");
+
+    let currentSongIndex = Number(localStorage.getItem("currentSongIndex") || 0);
+    let savedTime = Number(localStorage.getItem("musicTime") || 0);
+    let musicPaused = localStorage.getItem("musicPaused") === "true";
+
+    function toggleMusicPanel(){
+      document.getElementById("musicPanel").classList.toggle("show");
+    }
+
+    function loadMusicState(){
+      currentSongIndex = Number(localStorage.getItem("currentSongIndex") || 0);
+      savedTime = Number(localStorage.getItem("musicTime") || 0);
+      musicPaused = localStorage.getItem("musicPaused") === "true";
+
+      if(songSelect){
+        songSelect.value = currentSongIndex;
+      }
+
+      bgMusic.src = songs[currentSongIndex].file;
+      bgMusic.volume = 0.08;
+
+      bgMusic.addEventListener("loadedmetadata", () => {
+        if(savedTime > 0 && savedTime < bgMusic.duration){
+          bgMusic.currentTime = savedTime;
+        }
+
+        if(!musicPaused){
+          bgMusic.play().catch(() => {});
+        }
+      }, { once:true });
+    }
+
+    function saveMusicState(){
+      localStorage.setItem("currentSongIndex", currentSongIndex);
+      localStorage.setItem("musicTime", bgMusic.currentTime || 0);
+      localStorage.setItem("musicPaused", bgMusic.paused ? "true" : "false");
+    }
+
+    function changeSong(){
+      currentSongIndex = Number(songSelect.value);
+      localStorage.setItem("currentSongIndex", currentSongIndex);
+      localStorage.setItem("musicTime", 0);
+      localStorage.setItem("musicPaused", "false");
+
+      bgMusic.src = songs[currentSongIndex].file;
+      bgMusic.currentTime = 0;
+      bgMusic.volume = 0.08;
+      bgMusic.play().catch(() => {});
+    }
+
+    function toggleMusic(){
+      if(bgMusic.paused){
+        bgMusic.play().catch(() => {});
+        localStorage.setItem("musicPaused", "false");
+      } else {
+        bgMusic.pause();
+        localStorage.setItem("musicPaused", "true");
+      }
+    }
+
+    bgMusic.addEventListener("timeupdate", () => {
+      localStorage.setItem("musicTime", bgMusic.currentTime || 0);
+    });
+
+    bgMusic.addEventListener("ended", () => {
+      if(repeatSong.checked){
+        localStorage.setItem("musicTime", 0);
+        bgMusic.currentTime = 0;
+        bgMusic.play().catch(() => {});
+      } else {
+        currentSongIndex++;
+        if(currentSongIndex >= songs.length) currentSongIndex = 0;
+
+        localStorage.setItem("currentSongIndex", currentSongIndex);
+        localStorage.setItem("musicTime", 0);
+        localStorage.setItem("musicPaused", "false");
+
+        if(songSelect){
+          songSelect.value = currentSongIndex;
+        }
+
+        bgMusic.src = songs[currentSongIndex].file;
+        bgMusic.currentTime = 0;
+        bgMusic.play().catch(() => {});
+      }
+    });
+
+    window.addEventListener("beforeunload", saveMusicState);
+    loadMusicState();
+
+    /* =========================
+       بيانات اللاعبة
+    ========================= */
+    const playerName = localStorage.getItem("playerName") || "الطالبة";
+    const playerGrade = localStorage.getItem("playerGrade") || "غير محدد";
+    const playerMajor = localStorage.getItem("playerMajor") || "أكاديمي";
+
+    document.getElementById("studentNameLine").textContent = `الاسم: ${playerName}`;
+    document.getElementById("studentGradeLine").textContent = `الصف: ${playerGrade}`;
+    document.getElementById("studentMajorLine").textContent = `التخصص: ${playerMajor}`;
+
+    /* =========================
+       السينما
+    ========================= */
+    setTimeout(() => {
+      document.getElementById("cinemaScreen").classList.remove("active");
+      document.getElementById("examScreen").classList.add("active");
+      startTimer();
+    }, 5200);
+
+    /* =========================
+       بنك الأسئلة
+    ========================= */
+    const questionBank = [
+      {
+        q: "ماذا يعني أن تكون مواطنًا حقيقيًا في الأردن؟",
+        options: [
+          "أن يلتزم بحقوق وطنه وواجباته ويسهم في خدمة مجتمعه",
+          "أن يعبّر عن محبته للوطن بالكلام فقط",
+          "أن يكتفي بالاهتمام بشؤونه الخاصة",
+          "أن يترك مسؤولية الوطن للجهات الرسمية فقط"
+        ],
+        answer: "أن يلتزم بحقوق وطنه وواجباته ويسهم في خدمة مجتمعه"
+      },
+      {
+        q: "حب الوطن هو:",
+        options: [
+          "الاعتزاز به والمحافظة على مصالحه والعمل من أجله",
+          "الحديث عنه في المناسبات فقط",
+          "تقديم الرغبات الشخصية على المصلحة العامة",
+          "شعور لا يرتبط بأي سلوك عملي"
+        ],
+        answer: "الاعتزاز به والمحافظة على مصالحه والعمل من أجله"
+      },
+      {
+        q: "النقد البنّاء للوطن يعني:",
+        options: [
+          "طرح الملاحظات بهدف الإصلاح وتحسين الواقع",
+          "رفض كل ما هو قائم دون فهم كافٍ",
+          "تضخيم السلبيات مهما كانت الإنجازات",
+          "اعتراضًا مستمرًا حتى دون تقديم حل"
+        ],
+        answer: "طرح الملاحظات بهدف الإصلاح وتحسين الواقع"
+      },
+      {
+        q: "دور الشباب في المجتمع هو:",
+        options: [
+          "المشاركة الفاعلة في البناء وتحمل المسؤولية",
+          "انتظار من هم أكبر سنًا ليقوموا بالدور كاملًا",
+          "الابتعاد عن المبادرات العامة",
+          "حصر دورهم في الدراسة فقط دون المجتمع"
+        ],
+        answer: "المشاركة الفاعلة في البناء وتحمل المسؤولية"
+      },
+      {
+        q: "الحفاظ على الوطن مسؤولية:",
+        options: [
+          "يشترك فيها جميع أفراد المجتمع كلٌّ من موقعه",
+          "تقع على المؤسسات الرسمية وحدها",
+          "تخص من يشارك في المناسبات الوطنية فقط",
+          "ترتبط بفئة معينة دون غيرها"
+        ],
+        answer: "يشترك فيها جميع أفراد المجتمع كلٌّ من موقعه"
+      },
+      {
+        q: "الولاء للوطن يعني:",
+        options: [
+          "الصدق في الانتماء والعمل لما فيه مصلحة الوطن",
+          "رفع الشعارات الوطنية دون التزام عملي",
+          "موافقة الجميع في كل رأي دون تفكير",
+          "حصر الانتماء في الكلام والمشاعر"
+        ],
+        answer: "الصدق في الانتماء والعمل لما فيه مصلحة الوطن"
+      },
+      {
+        q: "الفخر الحقيقي بالماضي يكون من خلال:",
+        options: [
+          "الاستفادة من إنجازاته لبناء حاضر أفضل",
+          "الاكتفاء بترديد أمجاد الماضي",
+          "رفض أي تطوير جديد حفاظًا على ما كان",
+          "اعتبار الماضي كافيًا عن العمل في الحاضر"
+        ],
+        answer: "الاستفادة من إنجازاته لبناء حاضر أفضل"
+      },
+      {
+        q: "الأثر الحقيقي للفرد في وطنه يكون عبر:",
+        options: [
+          "الإتقان في العمل والسلوك الإيجابي وخدمة المجتمع",
+          "إبداء الرأي دون أي مشاركة عملية",
+          "التركيز على النجاح الشخصي فقط",
+          "تجنب كل ما يحمّله مسؤولية عامة"
+        ],
+        answer: "الإتقان في العمل والسلوك الإيجابي وخدمة المجتمع"
+      },
+      {
+        q: "التغيير في المجتمع يبدأ من:",
+        options: [
+          "الفرد نفسه ثم ينعكس على أسرته ومحيطه",
+          "انتظار تحرك الآخرين أولًا",
+          "الظروف وحدها دون دور للفرد",
+          "القرارات الخارجية فقط"
+        ],
+        answer: "الفرد نفسه ثم ينعكس على أسرته ومحيطه"
+      },
+      {
+        q: "التضحية من أجل الوطن اليوم تعني:",
+        options: [
+          "الالتزام والإخلاص والعمل النافع للمجتمع",
+          "ترك الطموح الشخصي بالكامل",
+          "الاكتفاء بالمشاعر عند المناسبات",
+          "ربط خدمة الوطن بالحالات الطارئة فقط"
+        ],
+        answer: "الالتزام والإخلاص والعمل النافع للمجتمع"
+      },
+      {
+        q: "الهوية الوطنية هي:",
+        options: [
+          "انتماء وقيم مشتركة وتاريخ ومسؤولية تجاه الوطن",
+          "اسم أو شعار يستخدم في المناسبات",
+          "أمر يخص الكبار فقط",
+          "شيء لا علاقة له بالسلوك اليومي"
+        ],
+        answer: "انتماء وقيم مشتركة وتاريخ ومسؤولية تجاه الوطن"
+      },
+      {
+        q: "التوازن بين الطموح الشخصي والوطن يكون عبر:",
+        options: [
+          "تحقيق الذات بما يعود بالنفع على الفرد والمجتمع معًا",
+          "تقديم المصلحة الخاصة على كل اعتبار",
+          "ترك الطموح الشخصي من أجل الآخرين دائمًا",
+          "فصل النجاح الفردي تمامًا عن خدمة المجتمع"
+        ],
+        answer: "تحقيق الذات بما يعود بالنفع على الفرد والمجتمع معًا"
+      },
+      {
+        q: "قوة الأردن تأتي من:",
+        options: [
+          "وحدة أبنائه ووعيهم وتعاونهم في مواجهة التحديات",
+          "الاعتماد على الظروف وحدها",
+          "الخلاف المستمر بين أفراده",
+          "حصر المسؤولية في جهة واحدة فقط"
+        ],
+        answer: "وحدة أبنائه ووعيهم وتعاونهم في مواجهة التحديات"
+      },
+      {
+        q: "النجاح خارج الوطن:",
+        options: [
+          "يبقى مصدر فخر حين يرتبط بالأخلاق والانتماء والسمعة الطيبة",
+          "يعني الابتعاد عن الهوية الوطنية",
+          "أفضل من خدمة المجتمع داخل الوطن دائمًا",
+          "لا علاقة له بالانتماء أو المسؤولية"
+        ],
+        answer: "يبقى مصدر فخر حين يرتبط بالأخلاق والانتماء والسمعة الطيبة"
+      },
+      {
+        q: "رفع العلم الأردني يرمز إلى:",
+        options: [
+          "الاعتزاز بالوطن والانتماء إلى تاريخه وقيمه",
+          "عادة شكلية في المناسبات فقط",
+          "سلوك احتفالي بلا معنى عميق",
+          "أمر يخص المؤسسات الرسمية وحدها"
+        ],
+        answer: "الاعتزاز بالوطن والانتماء إلى تاريخه وقيمه"
+      }
+    ];
+
+    let selectedQuestions = [];
+    let examSubmitted = false;
+
+    function shuffleArray(arr){
+      const copy = [...arr];
+      for(let i = copy.length - 1; i > 0; i--){
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function pickRandomQuestions(){
+      const shuffled = shuffleArray(questionBank);
+      return shuffled.slice(0, 5).map(question => {
+        return {
+          ...question,
+          shuffledOptions: shuffleArray(question.options)
+        };
+      });
+    }
+
+    function escapeHtml(text){
+      return text
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function renderQuestions(){
+      selectedQuestions = pickRandomQuestions();
+
+      const form = document.getElementById("examForm");
+      form.innerHTML = "";
+
+      selectedQuestions.forEach((item, index) => {
+        const card = document.createElement("div");
+        card.className = "question-card";
+
+        let optionsHTML = "";
+        item.shuffledOptions.forEach((option) => {
+          optionsHTML += `
+            <label class="option-label">
+              <input type="radio" name="question_${index}" value="${escapeHtml(option)}">
+              ${option}
+            </label>
+          `;
+        });
+
+        card.innerHTML = `
+          <div class="question-title">${index + 1}) ${item.q}</div>
+          <div class="options">${optionsHTML}</div>
+        `;
+
+        form.appendChild(card);
+      });
+    }
+
+    function showPopup(message){
+      document.getElementById("popupMessage").textContent = message;
+      document.getElementById("errorPopup").classList.add("show");
+    }
+
+    function closePopup(){
+      document.getElementById("errorPopup").classList.remove("show");
+    }
+
+    /* =========================
+       المؤقت
+    ========================= */
+    const EXAM_DURATION = 1 * 60;
+    let timeLeft = EXAM_DURATION;
+    let timerInterval = null;
+
+    function formatTime(seconds){
+      const mins = Math.floor(seconds / 60);
+      const secs = seconds % 60;
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function updateTimerUI(){
+      document.getElementById("timerText").textContent = formatTime(timeLeft);
+    }
+
+    function startTimer(){
+      updateTimerUI();
+
+      timerInterval = setInterval(() => {
+        if(examSubmitted){
+          clearInterval(timerInterval);
+          return;
+        }
+
+        timeLeft--;
+        updateTimerUI();
+
+        if(timeLeft <= 0){
+          clearInterval(timerInterval);
+          timeLeft = 0;
+          updateTimerUI();
+          showPopup("انتهى الوقت، سيتم تسليم الورقة الآن.");
+          setTimeout(() => {
+            closePopup();
+            submitExam(true);
+          }, 1200);
+        }
+      }, 1000);
+    }
+
+    /* =========================
+       التسليم
+    ========================= */
+    function submitExam(forceSubmit = false){
+      if(examSubmitted) return;
+
+      const answers = [];
+      let unanswered = false;
+
+      selectedQuestions.forEach((item, index) => {
+        const selected = document.querySelector(`input[name="question_${index}"]:checked`);
+        if(!selected){
+          unanswered = true;
+        }
+        answers.push(selected ? selected.value : "");
+      });
+
+      if(unanswered && !forceSubmit){
+        showPopup("أجيبي عن جميع الأسئلة أولًا ثم سلّمي الورقة.");
+        return;
+      }
+
+      examSubmitted = true;
+      clearInterval(timerInterval);
+
+      let score = 0;
+      const mistakes = [];
+
+      selectedQuestions.forEach((item, index) => {
+        if(answers[index] === item.answer){
+          score++;
+        } else {
+          mistakes.push({
+            question: item.q,
+            chosen: answers[index] || "لم يتم اختيار إجابة",
+            correct: item.answer
+          });
+        }
+      });
+
+      let resultText = "";
+      if(score === 5){
+        resultText = "ممتاز";
+      } else if(score === 4){
+        resultText = "جيد جدًا";
+      } else if(score === 3){
+        resultText = "جيد";
+      } else {
+        resultText = "يحتاج مراجعة";
+      }
+
+      const resultBox = document.getElementById("resultBox");
+      resultBox.style.display = "block";
+
+      let mistakesHTML = "";
+      if(mistakes.length > 0){
+        mistakesHTML = mistakes.map((item, i) => `
+          <div class="mistake-card">
+            <h4>إجابة بحاجة مراجعة ${i + 1}</h4>
+            <p><strong>السؤال:</strong> ${item.question}</p>
+            <p><strong>إجابتك:</strong> ${item.chosen}</p>
+            <p><strong>الإجابة الصحيحة:</strong> ${item.correct}</p>
+          </div>
+        `).join("");
+      } else {
+        mistakesHTML = `
+          <div class="correct-card">
+            <h4>أحسنتِ</h4>
+            <p>تمت الإجابة عن جميع الأسئلة بشكل صحيح.</p>
+          </div>
+        `;
+      }
+
+      resultBox.innerHTML = `
+        <h3>نتيجة الورقة</h3>
+        <div class="result-summary">
+          الدرجة: ${score} من 5<br>
+          التقييم: ${resultText}
+        </div>
+        ${mistakesHTML}
+      `;
+
+      localStorage.setItem("academicScore", score);
+      localStorage.setItem("academicResult", resultText);
+      localStorage.setItem("academicWrongAnswers", JSON.stringify(mistakes));
+
+      resultBox.scrollIntoView({ behavior:"smooth", block:"start" });
+    }
+
+    function goBackToMajor(){
+      saveMusicState();
+      window.location.href = "major.html";
+    }
+
+    function skipToEnd(){
+      saveMusicState();
+      window.location.href = "end.html";
+    }
+
+    renderQuestions();
+  </script>
+</body>
+</html>
